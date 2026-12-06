@@ -1540,6 +1540,18 @@
     // Biến lưu trữ lịch sử
     let clipboardHistory = [];
 
+    function notifyNativeClipboardUpdated() {
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.gasShellBridge) {
+          window.webkit.messageHandlers.gasShellBridge.postMessage({
+            type: 'clipboardUpdated',
+            historyJson: JSON.stringify(clipboardHistory),
+            source: 'clipboard'
+          });
+        }
+      } catch (e) {}
+    }
+
     // Tải lịch sử từ localStorage
     function loadHistory() {
       try {
@@ -1550,6 +1562,12 @@
       }
       renderHistory();
     }
+    window.loadHistory = loadHistory;
+    window.addEventListener('storage', (e) => {
+      if (!e.key || e.key === 'clipboard_history') {
+        loadHistory();
+      }
+    });
 
     // Badge CSS class tương ứng
     function getBadgeClass(type) {
@@ -1704,6 +1722,7 @@
       item.timestamp = new Date().toISOString();
       clipboardHistory.unshift(item);
       localStorage.setItem('clipboard_history', JSON.stringify(clipboardHistory));
+      notifyNativeClipboardUpdated();
       renderHistory();
     }
 
@@ -1712,6 +1731,7 @@
       if (confirm('Bạn có chắc chắn muốn xóa dòng lịch sử này không?')) {
         clipboardHistory = clipboardHistory.filter(i => i.timestamp !== timestamp);
         localStorage.setItem('clipboard_history', JSON.stringify(clipboardHistory));
+        notifyNativeClipboardUpdated();
         renderHistory();
         showToast('Đã xóa mục khỏi lịch sử');
       }
@@ -1726,6 +1746,7 @@
       if (confirm('Bạn có chắc chắn muốn xóa TOÀN BỘ lịch sử clipboard không? Hành động này không thể hoàn tác!')) {
         clipboardHistory = [];
         localStorage.removeItem('clipboard_history');
+        notifyNativeClipboardUpdated();
         renderHistory();
         showToast('Đã xóa sạch toàn bộ lịch sử clipboard');
       }
@@ -2028,6 +2049,7 @@
 
       // 4. Lưu vào LocalStorage
       localStorage.setItem('clipboard_history', JSON.stringify(clipboardHistory));
+      notifyNativeClipboardUpdated();
 
       // 5. Sao chép ngay vào bộ nhớ tạm hệ thống (Clipboard)
       const copySuccess = await copyToClipboard(mergedContent);

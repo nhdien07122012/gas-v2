@@ -67,6 +67,7 @@ final class GasBridgeController: NSObject, ObservableObject {
     private weak var messageHandler: WKScriptMessageHandler?
     private var currentTopInset: CGFloat = 116
     private var currentBottomInset: CGFloat = 96
+    private var latestClipboardHistoryJSON: String?
     private var toastDismissTask: Task<Void, Never>?
 
     private override init() {
@@ -198,6 +199,9 @@ final class GasBridgeController: NSObject, ObservableObject {
             applySafeAreaInsetsToWebView(webView)
             if !alreadyAttached {
                 applyThemeToWebView(webView)
+            }
+            if page == .clipboard && webView.url != nil {
+                refreshClipboardTab(webView)
             }
         }
     }
@@ -474,6 +478,76 @@ final class GasBridgeController: NSObject, ObservableObject {
                 colorSchemeMode = .system
                 hostWindow?.overrideUserInterfaceStyle = .unspecified
             }
+        } else if type == "clipboardUpdated" {
+            let historyJson = dict["historyJson"] as? String
+            let source = dict["source"] as? String ?? ""
+            if let historyJson {
+                latestClipboardHistoryJSON = historyJson
+                syncClipboardJSON(historyJson, excludingSource: source)
+            }
+        }
+    }
+
+    private func jsonStringLiteral(_ value: String) -> String? {
+        guard let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let arrStr = String(data: data, encoding: .utf8),
+              arrStr.count >= 2 else {
+            return nil
+        }
+        return String(arrStr.dropFirst().dropLast())
+    }
+
+    private func syncClipboardJSON(_ historyJson: String, excludingSource source: String) {
+        guard let escapedLiteral = jsonStringLiteral(historyJson) else { return }
+
+        if source != "clipboard", let clipWebView = bridgeControllers[.clipboard]?.webView, clipWebView.url != nil {
+            let js = """
+            (function() {
+                try {
+                    localStorage.setItem('clipboard_history', \(escapedLiteral));
+                    if (typeof window.loadHistory === 'function' && !document.querySelector('#merge-modal.active')) {
+                        window.loadHistory();
+                    }
+                } catch (e) {}
+            })();
+            """
+            clipWebView.evaluateJavaScript(js, completionHandler: nil)
+        }
+
+        if source != "gasPoints", let gasWebView = bridgeControllers[.gasPoints]?.webView, gasWebView.url != nil {
+            let js = """
+            (function() {
+                try {
+                    localStorage.setItem('clipboard_history', \(escapedLiteral));
+                } catch (e) {}
+            })();
+            """
+            gasWebView.evaluateJavaScript(js, completionHandler: nil)
+        }
+    }
+
+    private func refreshClipboardTab(_ webView: WKWebView) {
+        if let historyJson = latestClipboardHistoryJSON, let escapedLiteral = jsonStringLiteral(historyJson) {
+            let js = """
+            (function() {
+                try {
+                    localStorage.setItem('clipboard_history', \(escapedLiteral));
+                    if (typeof window.loadHistory === 'function' && !document.querySelector('#merge-modal.active')) {
+                        window.loadHistory();
+                    }
+                } catch (e) {}
+            })();
+            """
+            webView.evaluateJavaScript(js, completionHandler: nil)
+        } else {
+            let js = """
+            (function() {
+                if (typeof window.loadHistory === 'function' && !document.querySelector('#merge-modal.active')) {
+                    window.loadHistory();
+                }
+            })();
+            """
+            webView.evaluateJavaScript(js, completionHandler: nil)
         }
     }
 

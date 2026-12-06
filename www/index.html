@@ -4414,7 +4414,17 @@ function saveClipboardToHistory(text, options = {}) {
 
   history.unshift(newItem);
   if (history.length > 100) history = history.slice(0, 100);
-  localStorage.setItem('clipboard_history', JSON.stringify(history));
+  const serialized = JSON.stringify(history);
+  localStorage.setItem('clipboard_history', serialized);
+  try {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.gasShellBridge) {
+      window.webkit.messageHandlers.gasShellBridge.postMessage({
+        type: 'clipboardUpdated',
+        historyJson: serialized,
+        source: 'gasPoints'
+      });
+    }
+  } catch (e) {}
 }
 
 async function exportToText() {

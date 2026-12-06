@@ -6,6 +6,7 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 8 (v2.0 / UI v5.8) - Đồng bộ tức thời lịch sử Clipboard khi tạo Báo cáo giữa các tab](#build-8-v20--ui-v58---2026-12-07)
 - [Build 7 (v2.0 / UI v5.8) - Sửa lỗi Widget không hiển thị số tiền chi tiêu (`gasWidgetBridge` & `GasWidget`)](#build-7-v20--ui-v58---2026-12-07)
 - [Build 6 (v2.0 / UI v5.8) - Sửa triệt để lỗi đơ cảm ứng & lỗi nội dung bị đè sau Toolbar](#build-6-v20--ui-v58---2026-12-06)
 - [Build 5 (v2.0 / UI v5.8) - Đồng đều kích thước ô Thao tác nhanh & Giữ nguyên dữ liệu khi chuyển tab](#build-5-v20--ui-v58---2026-12-06)
@@ -13,6 +14,20 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 8 (v2.0 / UI v5.8)] - 2026-12-07
+- **Commit SHA**: `main` (hotfix đồng bộ lịch sử Clipboard sau commit `70452c1`)
+- **Mục tiêu**: Khắc phục lỗi sau khi bấm nút **Tạo báo cáo**, mục báo cáo và xuất data chưa hiển thị ngay trong tab **Clipboard** (dù đã chép vào bộ nhớ tạm của máy).
+- **Chi tiết kỹ thuật**:
+  - `index.html` & `clipboard.html`: Gửi sự kiện `clipboardUpdated` qua `gasShellBridge` mỗi khi `clipboard_history` thay đổi (từ `saveClipboardToHistory`, `deleteItem`, `btn-clear-all`, `executeMergeShift`, `updateTimestampAndMoveToTop`), đồng thời bổ sung `window.loadHistory` và listener `storage` trên `clipboard.html`.
+  - `GasBridgeController.swift`: Tiếp nhận `clipboardUpdated`, đồng bộ an toàn chuỗi JSON sang các WebView khác qua `JSONSerialization`, và tự gọi `refreshClipboardTab(_:)` mỗi khi chuyển sang tab **Clipboard**.
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `8`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 
