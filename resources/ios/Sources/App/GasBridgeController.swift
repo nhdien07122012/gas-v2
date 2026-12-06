@@ -61,6 +61,7 @@ final class GasBridgeController: NSObject, ObservableObject {
     private let colorSchemeStorageKey = "gas_ios_color_scheme"
     private var bridgeControllers: [GasWebPage: GasPageBridgeViewController] = [:]
     private var configuredPages: Set<GasWebPage> = []
+    private var registeredMessageHandlerPages: Set<GasWebPage> = []
     private var urlObservations: [GasWebPage: NSKeyValueObservation] = [:]
     private var pendingLocationWebViews: [UUID: WKWebView] = [:]
     private weak var messageHandler: WKScriptMessageHandler?
@@ -108,17 +109,22 @@ final class GasBridgeController: NSObject, ObservableObject {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
 
         let userContentController = webView.configuration.userContentController
+        if let messageHandler, !registeredMessageHandlerPages.contains(page) {
+            registeredMessageHandlerPages.insert(page)
+            userContentController.removeScriptMessageHandler(forName: "gasWidgetBridge")
+            userContentController.removeScriptMessageHandler(forName: "gasLocationBridge")
+            userContentController.removeScriptMessageHandler(forName: "gasShellBridge")
+            userContentController.add(messageHandler, name: "gasWidgetBridge")
+            userContentController.add(messageHandler, name: "gasLocationBridge")
+            userContentController.add(messageHandler, name: "gasShellBridge")
+
+            if page == .gasPoints && webView.url != nil {
+                webView.evaluateJavaScript("if (typeof syncWidgetData === 'function') { syncWidgetData(); }", completionHandler: nil)
+            }
+        }
+
         if !configuredPages.contains(page) {
             configuredPages.insert(page)
-
-            if let messageHandler {
-                userContentController.removeScriptMessageHandler(forName: "gasWidgetBridge")
-                userContentController.removeScriptMessageHandler(forName: "gasLocationBridge")
-                userContentController.removeScriptMessageHandler(forName: "gasShellBridge")
-                userContentController.add(messageHandler, name: "gasWidgetBridge")
-                userContentController.add(messageHandler, name: "gasLocationBridge")
-                userContentController.add(messageHandler, name: "gasShellBridge")
-            }
 
             let startScript = WKUserScript(
                 source: Self.documentStartScript(
@@ -211,6 +217,11 @@ final class GasBridgeController: NSObject, ObservableObject {
                 applySafeAreaInsetsToWebView(webView)
             }
         }
+    }
+
+    func syncWidgetFromGasPoints() {
+        guard let webView = bridgeControllers[.gasPoints]?.webView, webView.url != nil else { return }
+        webView.evaluateJavaScript("if (typeof syncWidgetData === 'function') { syncWidgetData(); }", completionHandler: nil)
     }
 
     func sanitizeInteractionState() {

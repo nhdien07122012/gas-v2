@@ -6,12 +6,27 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 7 (v2.0 / UI v5.8) - Sửa lỗi Widget không hiển thị số tiền chi tiêu (`gasWidgetBridge` & `GasWidget`)](#build-7-v20--ui-v58---2026-12-07)
 - [Build 6 (v2.0 / UI v5.8) - Sửa triệt để lỗi đơ cảm ứng & lỗi nội dung bị đè sau Toolbar](#build-6-v20--ui-v58---2026-12-06)
 - [Build 5 (v2.0 / UI v5.8) - Đồng đều kích thước ô Thao tác nhanh & Giữ nguyên dữ liệu khi chuyển tab](#build-5-v20--ui-v58---2026-12-06)
 - [Build 4 (v2.0 / UI v5.8) - Sửa lỗi SPM `CapApp-SPM/Package.swift` (`.v18` trên `swift-tools-version: 5.9`)](#build-4-v20--ui-v58---2026-12-06)
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 7 (v2.0 / UI v5.8)] - 2026-12-07
+- **Commit SHA**: `main` (hotfix đồng bộ chi tiêu Widget sau commit `5147e48`)
+- **Mục tiêu**: Khắc phục triệt để lỗi Widget luôn hiển thị `0 đ` ở vòng tròn Chi tiêu mặc dù bên trong app đã thêm khoản chi tiêu.
+- **Chi tiết kỹ thuật**:
+  - `SceneDelegate.swift` & `GasBridgeController.swift`: Gọi `configureMessageHandler(self)` trước `win.makeKeyAndVisible()`, tách `registeredMessageHandlerPages` độc lập với `configuredPages` để đảm bảo `gasWidgetBridge`, `gasLocationBridge`, `gasShellBridge` luôn được gắn trên WebView trang `Điểm gas` (Build 6 từng gắn `configuredPages` lúc `messageHandler` còn `nil` khiến `gasWidgetBridge` bị bỏ qua), đồng thời gọi `syncWidgetFromGasPoints()` khi `sceneWillResignActive`.
+  - `GasWidget.swift`: Bổ sung helper `parseExpensesMap(_:)` để parse an toàn `expensesByShift` từ `[String: Any]` (xử lý được cả `NSNumber`/`Int`/`Double`).
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `7`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 

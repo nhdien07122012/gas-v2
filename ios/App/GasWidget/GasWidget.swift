@@ -141,7 +141,7 @@ struct GasWidgetProvider: TimelineProvider {
                     expenseFormatted = "-\(formatCompactCurrency(expenseTotal))"
                 }
                 updatedAt = dict["updatedAt"] as? String ?? "Vừa xong"
-                if let map = dict["expensesByShift"] as? [String: Int] {
+                if let map = parseExpensesMap(dict["expensesByShift"]) {
                     expensesByShift = map
                 }
             }
@@ -302,7 +302,7 @@ struct GasWidgetProvider: TimelineProvider {
                     let fileURL = containerURL.appendingPathComponent("widget_data.json")
                     if let d = try? Data(contentsOf: fileURL),
                        let dict = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
-                        if let map = dict["expensesByShift"] as? [String: Int] {
+                        if let map = parseExpensesMap(dict["expensesByShift"]) {
                             expensesByShift = map
                         }
                         if let mapVal = expensesByShift[latestKey], mapVal > 0 {
@@ -333,7 +333,8 @@ struct GasWidgetProvider: TimelineProvider {
                         expenseTotal = keySpecific
                         expenseFormatted = defaults.string(forKey: "widget_expenseFormatted_\(latestKey)") ?? fallback.string(forKey: "widget_expenseFormatted_\(latestKey)") ?? "-\(formatCompactCurrency(keySpecific))"
                     } else if let data = defaults.data(forKey: "widget_expensesByShift") ?? fallback.data(forKey: "widget_expensesByShift"),
-                              let map = try? JSONSerialization.jsonObject(with: data) as? [String: Int],
+                              let rawObj = try? JSONSerialization.jsonObject(with: data),
+                              let map = parseExpensesMap(rawObj),
                               let val = map[latestKey], val > 0 {
                         expenseTotal = val
                         expenseFormatted = "-\(formatCompactCurrency(val))"
@@ -439,6 +440,18 @@ struct GasWidgetProvider: TimelineProvider {
         df.timeZone = TimeZone(identifier: "Asia/Ho_Chi_Minh") ?? TimeZone(secondsFromGMT: 7 * 3600)!
         let dayMonth = df.string(from: date)
         return "Ca \(dayMonth)"
+    }
+
+    private func parseExpensesMap(_ raw: Any?) -> [String: Int]? {
+        guard let dict = raw as? [String: Any] else { return nil }
+        var result: [String: Int] = [:]
+        for (key, value) in dict {
+            let intVal = (value as? NSNumber)?.intValue ?? (value as? Int) ?? 0
+            if intVal > 0 {
+                result[key] = intVal
+            }
+        }
+        return result
     }
 
     private func formatCompactCurrency(_ amount: Int) -> String {

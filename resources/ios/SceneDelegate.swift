@@ -12,18 +12,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
         guard let windowScene = scene as? UIWindowScene else { return }
 
         let bridgeStore = GasBridgeController.shared
+        bridgeStore.configureMessageHandler(self)
         let rootView = GasRootView(store: bridgeStore)
         let hostingController = UIHostingController(rootView: rootView)
 
         let win = UIWindow(windowScene: windowScene)
         win.rootViewController = hostingController
         win.overrideUserInterfaceStyle = bridgeStore.colorSchemeMode.uiStyle
-        win.makeKeyAndVisible()
         self.window = win
         bridgeStore.hostWindow = win
+        win.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
-        bridgeStore.configureMessageHandler(self)
 
         if let shortcutItem = connectionOptions.shortcutItem {
             handleShortcutItem(shortcutItem)
@@ -37,6 +37,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
     func sceneDidBecomeActive(_ scene: UIScene) {
         GasBridgeController.shared.configureMessageHandler(self)
         GasBridgeController.shared.sanitizeInteractionState()
+    }
+
+    func sceneWillResignActive(_ scene: UIScene) {
+        GasBridgeController.shared.syncWidgetFromGasPoints()
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
