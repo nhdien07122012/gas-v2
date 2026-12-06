@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Lưu Clipboard - Quản lý điểm gas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  /* ========== VNPOST DESIGN SYSTEM ========== */
+  :root {
+    --vnpost-blue: #005ba6;
+    --vnpost-blue-dark: #00457c;
+    --vnpost-blue-light: rgba(0, 91, 166, 0.08);
+    --vnpost-gold: #f59e0b;
+    --vnpost-gold-dark: #d97706;
+    --vnpost-gold-light: rgba(245, 158, 11, 0.12);
+
+    --primary: var(--vnpost-blue);
+    --primary-dark: var(--vnpost-blue-dark);
+    --primary-light: var(--vnpost-blue-light);
+
+    --color-success: #10b981;
+    --color-success-light: rgba(16, 185, 129, 0.12);
+    --color-warning: #f59e0b;
+    --color-warning-light: rgba(245, 158, 11, 0.12);
+    --color-danger: #ef4444;
+    --color-danger-light: rgba(239, 68, 68, 0.12);
+    --color-info: #0284c7;
+
+    --bg-page: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-secondary: #f1f5f9;
+    --bg-tertiary: #e2e8f0;
+    --bg-sidebar: #ffffff;
+    --bg-input: #ffffff;
+    --bg-hover: #f1f5f9;
+
+    --border-card: #e2e8f0;
+    --border-light: #f1f5f9;
+    --border-dark: #cbd5e1;
+
+    --text-main: #0f172a;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-tertiary: #94a3b8;
+    --text-inverse: #ffffff;
+
+    --font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+
+    --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+    --shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.08);
+
+    --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    --sidebar-width: 310px;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-page: #0b0f19;
+    --bg-card: #131b2e;
+    --bg-secondary: #1a243b;
+    --bg-tertiary: #22304d;
+    --bg-sidebar: #131b2e;
+    --bg-input: #1a243b;
+    --bg-hover: #22304d;
+
+    --border-card: #1e293b;
+    --border-light: #1a243b;
+    --border-dark: #334155;
+
+    --text-main: #f8fafc;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-tertiary: #64748b;
+
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg-page: #0b0f19;
+      --bg-card: #131b2e;
+      --bg-secondary: #1a243b;
+      --bg-tertiary: #22304d;
+      --bg-sidebar: #131b2e;
+      --bg-input: #1a243b;
+      --bg-hover: #22304d;
+
+      --border-card: #1e293b;
+      --border-light: #1a243b;
+      --border-dark: #334155;
+
+      --text-main: #f8fafc;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --text-tertiary: #64748b;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-family);
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body.no-scroll { overflow: hidden; }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-card);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  /* Heroicons */
+  .hero-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+    color: currentColor;
+  }
+  .hero-icon-sm { width: 16px; height: 16px; }
+
+  /* App Header (Centered Title) */
+  .app-header {
+    background: linear-gradient(135deg, var(--vnpost-blue) 0%, #00457c 100%);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    text-align: center;
+  }
+
+  .menu-toggle {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .menu-toggle .hero-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .menu-toggle:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: translateY(-50%);
+  }
+
+  .header-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    padding: 0 44px;
+    min-width: 0;
+  }
+  .header-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .header-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .header-title-row h1, .header-title {
+    font-size: 20.5px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .header-subtitle {
+    font-size: 14.5px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+  /* Control Panel */
+  .control-panel {
+    padding: 16px 20px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-card);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .search-filter-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-card);
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-radius: var(--radius-sm);
+    font-size: 16px !important;
+    min-height: 44px;
+    font-family: inherit;
+    outline: none;
+    transition: var(--transition);
+  }
+  .search-input:focus {
+    border-color: var(--vnpost-blue);
+    box-shadow: 0 0 0 3px var(--vnpost-blue-light);
+  }
+  .filter-select {
+    padding: 10px 14px;
+    border: 1px solid var(--border-card);
+    background: var(--bg-card);
+    color: var(--text-main);
+    border-radius: var(--radius-sm);
+    font-size: 16px !important;
+    min-height: 44px;
+    font-family: inherit;
+    font-weight: 500;
+    outline: none;
+    transition: var(--transition);
+  }
+  .filter-select:focus {
+    border-color: var(--vnpost-blue);
+    box-shadow: 0 0 0 3px var(--vnpost-blue-light);
+  }
+
+  .control-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-merge-shift {
+    padding: 10px 16px;
+    font-size: 14.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    min-height: 42px;
+    background: var(--vnpost-blue-light);
+    color: var(--vnpost-blue);
+    border: 1px solid rgba(0, 91, 166, 0.3);
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-merge-shift:hover {
+    background: var(--vnpost-blue);
+    color: #ffffff;
+  }
+  .btn-merge-shift .hero-icon {
+    width: 17px;
+    height: 17px;
+  }
+  html[data-theme="dark"] .btn-merge-shift {
+    background: rgba(0, 91, 166, 0.22);
+    color: #60a5fa;
+    border-color: rgba(96, 165, 250, 0.35);
+  }
+  html[data-theme="dark"] .btn-merge-shift:hover {
+    background: #005ba6;
+    color: #ffffff;
+  }
+
+  .btn-clear-all {
+    padding: 10px 16px;
+    font-size: 14.5px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    min-height: 42px;
+    background: var(--color-danger-light);
+    color: var(--color-danger);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    cursor: pointer;
+    transition: var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-clear-all:hover {
+    background: var(--color-danger);
+    color: white;
+  }
+  .btn-clear-all .hero-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* Badge Nối Báo cáo & Data */
+  .badge-merged {
+    background: rgba(99, 102, 241, 0.12);
+    color: #4f46e5;
+  }
+  html[data-theme="dark"] .badge-merged {
+    background: rgba(129, 140, 248, 0.2);
+    color: #a5b4fc;
+  }
+
+  /* Modal Nối Clipboard */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0.22s;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .modal-overlay.active {
+    display: flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .modal-dialog {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-card);
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes modalPopIn {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-main);
+  }
+  .btn-close-modal {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: var(--radius-xs);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+  }
+  .btn-close-modal:hover {
+    color: var(--text-main);
+    background: var(--bg-secondary);
+  }
+  .modal-body {
+    padding: 16px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .shift-status-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .status-card {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-card);
+    font-size: 13px;
+  }
+  .status-card-title {
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .status-card-desc {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .status-card.found {
+    border-color: rgba(16, 185, 129, 0.3);
+    background: var(--color-success-light);
+  }
+  .status-card.found .status-card-title {
+    color: #047857;
+  }
+  html[data-theme="dark"] .status-card.found .status-card-title {
+    color: #34d399;
+  }
+  .status-card.missing {
+    border-color: rgba(245, 158, 11, 0.3);
+    background: var(--vnpost-gold-light);
+  }
+  .status-card.missing .status-card-title {
+    color: #b45309;
+  }
+  html[data-theme="dark"] .status-card.missing .status-card-title {
+    color: #fbbf24;
+  }
+  .cleanup-notice {
+    font-size: 12.5px;
+    padding: 9px 12px;
+    border-radius: var(--radius-xs);
+    background: rgba(2, 132, 199, 0.08);
+    color: #0284c7;
+    border: 1px dashed rgba(2, 132, 199, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  html[data-theme="dark"] .cleanup-notice {
+    background: rgba(2, 132, 199, 0.15);
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  .preview-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .merge-preview-box {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+    max-height: 180px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text-main);
+  }
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border-card);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background: var(--bg-card);
+  }
+  .btn-modal-cancel {
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-card);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .btn-modal-submit {
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--vnpost-blue);
+    color: #ffffff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+  }
+  .btn-modal-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* History Container */
+  .history-container {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .date-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .date-header {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border-card);
+  }
+  .date-header .hero-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .clipboard-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+  }
+  .clipboard-card:hover {
+    border-color: var(--vnpost-blue);
+    box-shadow: var(--shadow);
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .badge-time-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .badge-report {
+    background: var(--vnpost-gold-light);
+    color: #92400e;
+  }
+  .badge-export {
+    background: var(--color-success-light);
+    color: #047857;
+  }
+  .badge-other {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+  }
+  .time-text {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .card-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-icon {
+    padding: 8px 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+    min-height: 38px;
+    border-radius: var(--radius-xs);
+    border: none;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-icon .hero-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .btn-primary.btn-icon {
+    background: var(--vnpost-blue-light);
+    color: var(--vnpost-blue);
+  }
+  .btn-primary.btn-icon:hover {
+    background: var(--vnpost-blue);
+    color: white;
+  }
+  .btn-danger.btn-icon {
+    background: var(--color-danger-light);
+    color: var(--color-danger);
+  }
+  .btn-danger.btn-icon:hover {
+    background: var(--color-danger);
+    color: white;
+  }
+
+  .clipboard-text {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    color: var(--text-main);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 220px;
+    overflow-y: auto;
+    line-height: 1.5;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .empty-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    opacity: 0.6;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: -330px;
+    width: var(--sidebar-width, 310px);
+    max-width: 85vw;
+    height: 100%;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border-card);
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+    z-index: 1100;
+    transition: left 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+    display: flex;
+    flex-direction: column;
+    touch-action: pan-y;
+    will-change: left;
+  }
+  .sidebar.open {
+    left: 0;
+    transform: translateX(0);
+  }
+
+  .sidebar-header {
+    background: linear-gradient(135deg, var(--vnpost-blue) 0%, #00457c 100%);
+    color: white;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sidebar-header h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+  .close-sidebar {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+  }
+  .close-sidebar:hover { background: rgba(255, 255, 255, 0.3); }
+
+  .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sidebar-item {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    border-radius: var(--radius-sm);
+    font-size: 16.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-align: left;
+    text-decoration: none;
+  }
+  .sidebar-item:hover {
+    background: var(--bg-hover);
+    color: var(--vnpost-blue);
+  }
+  .sidebar-item.active {
+    background: var(--vnpost-blue-light);
+    color: var(--vnpost-blue);
+    font-weight: 700;
+  }
+  .sidebar-item .hero-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+  .sidebar-item:hover .hero-icon,
+  .sidebar-item.active .hero-icon {
+    color: var(--vnpost-blue);
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border-card);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 1050;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .overlay.active {
+    display: block;
+    opacity: 1;
+  }
+
+  /* Floating Pill Toast */
+  .toast {
+    position: fixed;
+    top: max(16px, calc(env(safe-area-inset-top, 0px) + 12px));
+    left: 50%;
+    transform: translateX(-50%) translateY(-40px);
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 2000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.success {
+    background: #064e3b;
+    color: #ecfdf5;
+    border: 1px solid #059669;
+  }
+  .toast.error {
+    background: #7f1d1d;
+    color: #fef2f2;
+    border: 1px solid #dc2626;
+  }
+
+  @media (max-width: 480px) {
+    body { padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px)); }
+    .container { border-radius: var(--radius-lg); }
+    .app-header { padding: 14px 16px; }
+    .control-panel { padding: 14px 14px; }
+    .history-container { padding: 14px 14px; }
+    .search-filter-group { flex-direction: column; }
+    .filter-select { width: 100%; }
+    .control-actions { flex-direction: column; width: 100%; }
+    .control-actions button { width: 100%; justify-content: center; }
+    .shift-status-cards { grid-template-columns: 1fr; }
+    .card-meta { flex-direction: column; align-items: flex-start; }
+    .card-actions { width: 100%; justify-content: flex-end; }
+  }
+
+
+  /* ========== UNIFIED APP HEADER (VNPost Brand Style) ========== */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-card);
+    position: relative;
+    text-align: center;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+
+  .menu-toggle {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-subtle, var(--bg-tertiary, #f1f5f9));
+    border: 1px solid var(--border-card, #e2e8f0);
+    border-radius: 10px;
+    color: var(--text-main, var(--text-primary, #0f172a));
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .menu-toggle:hover {
+    background: var(--bg-hover, #f1f5f9);
+    color: var(--vnpost-blue, #005ba6);
+    border-color: var(--vnpost-blue-border, #bfdbfe);
+  }
+  .menu-toggle:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  .header-home-btn {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-subtle, var(--bg-tertiary, #f1f5f9));
+    border: 1px solid var(--border-card, #e2e8f0);
+    border-radius: 10px;
+    color: var(--text-main, var(--text-primary, #0f172a));
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .header-home-btn:hover {
+    background: var(--bg-hover, #f1f5f9);
+    color: var(--vnpost-blue, #005ba6);
+    border-color: var(--vnpost-blue-border, #bfdbfe);
+  }
+  .header-home-btn:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    padding: 0 52px;
+    min-width: 0;
+  }
+  .brand-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 20.5px;
+    font-weight: 700;
+    color: var(--vnpost-blue, #005ba6);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .brand-subtitle {
+    font-size: 14.5px;
+    color: var(--text-secondary, #334155);
+    font-weight: 500;
+    line-height: 1.35;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* ========== UNIFIED SIDEBAR DRAWER ========== */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0.22s;
+    will-change: opacity;
+  }
+  .overlay.open, .overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: -330px;
+    width: 310px;
+    max-width: 85vw;
+    height: 100%;
+    background: var(--bg-sidebar, var(--bg-card, #ffffff));
+    box-shadow: 0 10px 20px -3px rgb(0 0 0 / 0.14), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+    z-index: 1001;
+    transition: left 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-card, #e2e8f0);
+    touch-action: pan-y;
+    will-change: left;
+  }
+  .sidebar.open { left: 0; }
+  .sidebar.swiping { transition: none !important; will-change: left; }
+
+  .sidebar-header {
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;
+    background: linear-gradient(135deg, var(--vnpost-blue, #005ba6), var(--vnpost-blue-hover, #004680));
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sidebar-header h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.2px;
+    margin: 0;
+  }
+  .close-sidebar {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s ease;
+  }
+  .close-sidebar:hover { opacity: 0.8; }
+
+  .sidebar-content {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary, #334155);
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s ease;
+  }
+  .sidebar-item:hover {
+    background: var(--bg-hover, #f1f5f9);
+    color: var(--vnpost-blue, #005ba6);
+  }
+  .sidebar-item:active { transform: scale(0.98); }
+  .sidebar-item.active {
+    background: var(--vnpost-blue-light, rgba(0, 91, 166, 0.1));
+    color: var(--vnpost-blue, #005ba6);
+    border-color: var(--vnpost-blue-border, #bfdbfe);
+  }
+
+  .sidebar-item .hero-icon,
+  .sidebar-item #theme-icon svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: var(--text-muted, #94a3b8);
+  }
+  .sidebar-item:hover .hero-icon,
+  .sidebar-item:hover #theme-icon svg,
+  .sidebar-item.active .hero-icon {
+    color: var(--vnpost-blue, #005ba6);
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border-card, #e2e8f0);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted, #94a3b8);
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .app-header { padding: 12px 14px; }
+  }
+
+</style>
+<script>
+  (() => {
+    const savedTheme = localStorage.getItem('gas_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+  })();
+</script>
+</head>
+<body>
+    <!-- Sidebar Overlay -->
+  <div class="overlay" id="sidebar-overlay"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>Danh mục quản lý</h2>
+      <button class="close-sidebar" id="close-sidebar" aria-label="Đóng menu">
+        <svg class="hero-icon hero-icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+    <div class="sidebar-content">
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='index.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z" clip-rule="evenodd" />
+        </svg>
+        Quản lý điểm gas
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='diemtien.html'">
+        <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 7.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z" />
+          <path fill-rule="evenodd" d="M1.5 4.875C1.5 3.839 2.34 3 3.375 3h17.25c1.035 0 1.875.839 1.875 1.875v9.75c0 1.036-.84 1.875-1.875 1.875H3.375A1.875 1.875 0 0 1 1.5 14.625v-9.75ZM8.25 9.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM18.75 9a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V9.75a.75.75 0 0 0-.75-.75h-.008ZM4.5 9.75A.75.75 0 0 1 5.25 9h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H5.25a.75.75 0 0 1-.75-.75V9.75Z" clip-rule="evenodd" />
+        </svg>
+        Đếm tiền
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=expense'">
+        <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2.5 4A1.5 1.5 0 001 5.5V6h18v-.5A1.5 1.5 0 0017.5 4h-15zM19 8.5H1v6A1.5 1.5 0 002.5 16h15a1.5 1.5 0 001.5-1.5v-6zM3 13.25a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5a.75.75 0 01-.75-.75zm4.75-.75a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z" clip-rule="evenodd" />
+        </svg>
+        <span>Quản lý chi tiêu ca</span>
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=outofhours'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+        </svg>
+        Thêm điểm ngoài ca
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=queue'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+        </svg>
+        <span>Hàng đợi đồng bộ</span>
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=batchstatus'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.451a.75.75 0 000-1.5H4.5a.75.75 0 00-.75.75v3.75a.75.75 0 001.5 0v-2.138l.385.385a7 7 0 0011.758-3.15.75.75 0 00-2.08-.892ZM4.688 8.576a5.5 5.5 0 019.201-2.466l.312.311h-2.451a.75.75 0 000 1.5H15.5a.75.75 0 00.75-.75V3.421a.75.75 0 00-1.5 0v2.138l-.385-.385A7 7 0 002.607 8.324a.75.75 0 002.081.252Z" clip-rule="evenodd" />
+        </svg>
+        Chuyển tất cả chưa nộp
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='vitri.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19.02 10.11 18.934l.004-.002.01-.005a20.086 20.086 0 001.838-1.295A21.36 21.36 0 0015.5 12.87c1.336-1.614 2-3.435 2-5.37a7.5 7.5 0 10-15 0c0 1.935.664 3.756 2 5.37a21.36 21.36 0 003.548 4.762 20.086 20.086 0 001.838 1.295l.01.005.004.002.001.001ZM10 10.5a3 3 0 100-6 3 3 0 000 6Z" clip-rule="evenodd" />
+        </svg>
+        Quản lý vị trí
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='tinhluong.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1zm-3 3a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-3-1a1 1 0 011 1v2a1 1 0 11-2 0v-2a1 1 0 011-1z" clip-rule="evenodd" />
+        </svg>
+        Tính công &amp; lương
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=quickview'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+          <path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+        </svg>
+        Xem nhanh điểm (ca)
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='tinhgascon.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 2a.75.75 0 01.75.75v.258a33.12 33.12 0 013.722.505.75.75 0 11-.244 1.48 31.623 31.623 0 00-3.478-.48v3.424l3.18 3.18a3.25 3.25 0 01.952 2.298V14a3 3 0 01-3 3H8.118a3 3 0 01-3-3v-.585a3.25 3.25 0 01.952-2.298l3.18-3.18V4.513c-1.168.1-2.33.262-3.478.48a.75.75 0 11-.244-1.48 33.124 33.124 0 013.722-.505V2.75A.75.75 0 0110 2z" clip-rule="evenodd" />
+        </svg>
+        Tính tiền gas còn lại
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='dudoandiemgas.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+        </svg>
+        Dự đoán điểm gas
+      </button>
+      <button class="sidebar-item active" onclick="closeSidebar(); window.location.href='clipboard.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M15.988 3.012A2.25 2.25 0 0118 5.25v6.5A2.25 2.25 0 0115.75 14H13.5v-1.5h2.25a.75.75 0 00.75-.75v-6.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 00-.75.75V7H6v-.75A2.25 2.25 0 018.25 3h7.738z" clip-rule="evenodd" />
+          <path fill-rule="evenodd" d="M2 9.25A2.25 2.25 0 014.25 7h7.5A2.25 2.25 0 0114 9.25v7.5A2.25 2.25 0 0111.75 19h-7.5A2.25 2.25 0 012 16.75v-7.5zm2.25-.75a.75.75 0 00-.75.75v7.5c0 .414.336.75.75.75h7.5a.75.75 0 00.75-.75v-7.5a.75.75 0 00-.75-.75h-7.5z" clip-rule="evenodd" />
+        </svg>
+        Lưu Clipboard
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=export'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 3a.75.75 0 01.75.75v7.5a.75.75 0 01-1.5 0v-7.5A.75.75 0 0110 3z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M6.22 6.22a.75.75 0 011.06 0L10 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L6.22 7.28a.75.75 0 010-1.06z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M2.5 12.25a.75.75 0 01.75-.75h13.5a.75.75 0 010 1.5H3.25a.75.75 0 01-.75-.75zM3.25 15.25a.75.75 0 000 1.5h13.5a.75.75 0 000-1.5H3.25z" clip-rule="evenodd" />
+        </svg>
+        Xuất data của ca
+      </button>
+      <button class="sidebar-item" id="theme-toggle" type="button" onclick="toggleTheme()">
+        <span id="theme-icon" style="display:inline-flex;align-items:center;justify-content:center;"></span>
+        <span id="theme-text">Chế độ tối</span>
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=help';">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM8.94 6.94a.75.75 0 11-1.061-1.061 3 3 0 112.871 5.026v.345a.75.75 0 01-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 108.94 6.94zM10 15a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+        </svg>
+        Trợ giúp
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar()">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+        Đóng
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <p>Gas Manager &copy; 2026</p>
+    </div>
+  </div>
+
+  <div class="container">
+        <header class="app-header">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu">
+        <svg class="hero-icon hero-icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10zm0 5.25a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z" clip-rule="evenodd" />
+        </svg>
+      </button>
+      <div class="brand">
+        <div class="brand-info">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Lịch sử Clipboard</h1>
+            <span class="version-tag">Build 28</span>
+          </div>
+          <span class="brand-subtitle">Lưu trữ data</span>
+        </div>
+      </div>
+      <button class="header-home-btn" onclick="window.location.href='index.html'" aria-label="Về trang chủ">
+        <svg class="hero-icon hero-icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="control-panel">
+      <div class="search-filter-group">
+        <input type="text" id="search-input" class="search-input" placeholder="Tìm kiếm nội dung sao chép...">
+        <select id="filter-type" class="filter-select">
+          <option value="all">Tất cả loại dữ liệu</option>
+          <option value="report">Báo cáo cuối ca</option>
+          <option value="export">Xuất data của ca</option>
+          <option value="merged">Báo cáo &amp; Data ca</option>
+          <option value="other">Khác</option>
+        </select>
+      </div>
+      <div class="control-actions">
+        <button id="btn-merge-shift" class="btn-merge-shift" onclick="openMergeModal()">
+          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
+            <path fill-rule="evenodd" d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.379 6H4.5zm2.25 4.5a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5zm0 3a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z" clip-rule="evenodd" />
+          </svg>
+          Nối Báo cáo &amp; Data ca
+        </button>
+        <button id="btn-clear-all" class="btn-clear-all">
+          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" /></svg>
+          Xóa toàn bộ lịch sử
+        </button>
+      </div>
+    </div>
+
+    <div class="history-container" id="history-container">
+      <!-- Dữ liệu lịch sử render ở đây -->
+    </div>
+  </div>
+
+  <script>
+    // Logic Sidebar
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const menuToggle = document.getElementById('menu-toggle');
+    const closeSidebarBtn = document.getElementById('close-sidebar');
+
+    function openSidebar() {
+      if (window.sidebarSwipeCancelAnim) window.sidebarSwipeCancelAnim();
+      sidebar.style.left = '';
+      sidebar.style.transition = '';
+      overlay.style.opacity = '';
+      overlay.style.transition = '';
+      overlay.style.display = '';
+      if (!sidebar.classList.contains('open')) {
+        if (navigator.vibrate) navigator.vibrate(10);
+        sidebar.classList.add('open');
+        overlay.classList.add('active');
+        document.body.classList.add('no-scroll');
+      }
+    }
+
+    function closeSidebar() {
+      if (window.sidebarSwipeCancelAnim) window.sidebarSwipeCancelAnim();
+      sidebar.style.left = '';
+      sidebar.style.transition = '';
+      overlay.style.opacity = '';
+      overlay.style.transition = '';
+      overlay.style.display = '';
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+      document.body.classList.remove('no-scroll');
+    }
+
+    function toggleSidebar() {
+      if (sidebar.classList.contains('open')) {
+        if (navigator.vibrate) navigator.vibrate(10);
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+    }
+
+    /* ========== VUỐT CẠNH TRÁI ĐỂ MỞ/ĐÓNG MENUBAR (IPHONE STYLE) ========== */
+    function setupSidebarSwipe() {
+      const EDGE_THRESHOLD = 35;
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let currentY = 0;
+      let isSwiping = false;
+      let isClosing = false;
+      let sidebarWidth = 310;
+      let animTimeout = null;
+
+      function getSidebarWidth() {
+        return sidebar ? sidebar.offsetWidth || 310 : 310;
+      }
+
+      window.sidebarSwipeCancelAnim = function() {
+        if (animTimeout) {
+          clearTimeout(animTimeout);
+          animTimeout = null;
+        }
+      };
+
+      function handleTouchStart(e) {
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const target = touch.target;
+        if (target && target.closest && target.closest('input, textarea, select')) return;
+
+        startX = touch.clientX;
+        startY = touch.clientY;
+        currentX = startX;
+        currentY = startY;
+        sidebarWidth = getSidebarWidth();
+        window.sidebarSwipeCancelAnim();
+
+        const isOpen = sidebar.classList.contains('open');
+        if (!isOpen && startX <= EDGE_THRESHOLD) {
+          isSwiping = true;
+          isClosing = false;
+          overlay.style.display = 'block';
+          overlay.style.opacity = '0';
+          sidebar.style.transition = 'none';
+          overlay.style.transition = 'none';
+          sidebar.style.left = (-sidebarWidth) + 'px';
+        } else if (isOpen) {
+          isSwiping = true;
+          isClosing = true;
+          sidebar.style.transition = 'none';
+          overlay.style.transition = 'none';
+        } else {
+          isSwiping = false;
+        }
+      }
+
+      function handleTouchMove(e) {
+        if (!isSwiping || e.touches.length !== 1) return;
+        currentX = e.touches[0].clientX;
+        currentY = e.touches[0].clientY;
+        const deltaX = currentX - startX;
+        const deltaY = currentY - startY;
+
+        if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaX) < 10) return;
+
+        if (!isClosing) {
+          if (deltaX > 0) {
+            e.preventDefault();
+            const posX = Math.min(0, -sidebarWidth + deltaX);
+            const progress = Math.min(1, Math.max(0, (sidebarWidth + posX) / sidebarWidth));
+            sidebar.style.left = posX + 'px';
+            overlay.style.opacity = (progress * 0.45).toString();
+          }
+        } else {
+          if (deltaX < 0) {
+            e.preventDefault();
+            const posX = Math.min(0, Math.max(-sidebarWidth, deltaX));
+            const progress = Math.min(1, Math.max(0, (sidebarWidth + posX) / sidebarWidth));
+            sidebar.style.left = posX + 'px';
+            overlay.style.opacity = (progress * 0.45).toString();
+          }
+        }
+      }
+
+      function handleTouchEnd(e) {
+        if (!isSwiping) return;
+        isSwiping = false;
+        const deltaX = currentX - startX;
+        const distance = Math.abs(deltaX);
+
+        let shouldOpen = false;
+        if (!isClosing) {
+          shouldOpen = deltaX > sidebarWidth * 0.35 || distance > 80;
+        } else {
+          const shouldClose = deltaX < -sidebarWidth * 0.25 || distance > 60;
+          shouldOpen = !shouldClose;
+        }
+
+        sidebar.style.transition = 'left 0.25s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.25s ease';
+
+        if (shouldOpen) {
+          sidebar.style.left = '0px';
+          overlay.style.opacity = '1';
+          if (navigator.vibrate) navigator.vibrate(10);
+
+          animTimeout = setTimeout(() => {
+            sidebar.style.left = '';
+            sidebar.style.transition = '';
+            overlay.style.opacity = '';
+            overlay.style.transition = '';
+            overlay.style.display = '';
+            sidebar.classList.add('open');
+            overlay.classList.add('active');
+            document.body.classList.add('no-scroll');
+          }, 250);
+        } else {
+          sidebar.style.left = (-sidebarWidth) + 'px';
+          overlay.style.opacity = '0';
+
+          animTimeout = setTimeout(() => {
+            sidebar.style.left = '';
+            sidebar.style.transition = '';
+            overlay.style.opacity = '';
+            overlay.style.transition = '';
+            overlay.style.display = '';
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.classList.remove('no-scroll');
+          }, 250);
+        }
+      }
+
+      window.addEventListener('touchstart', handleTouchStart, { passive: true });
+      window.addEventListener('touchmove', handleTouchMove, { passive: false });
+      window.addEventListener('touchend', handleTouchEnd, { passive: true });
+      window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    }
+
+    menuToggle.addEventListener('click', toggleSidebar);
+    closeSidebarBtn.addEventListener('click', closeSidebar);
+    overlay.addEventListener('click', closeSidebar);
+    setupSidebarSwipe();
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.className = `toast ${type} show`;
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    // Sao chép clipboard
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } else {
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.position = 'fixed';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.select();
+          const success = document.execCommand('copy');
+          document.body.removeChild(textArea);
+          return success;
+        }
+      } catch (err) {
+        console.error('Lỗi sao chép clipboard:', err);
+        return false;
+      }
+    }
+
+    // Biến lưu trữ lịch sử
+    let clipboardHistory = [];
+
+    // Tải lịch sử từ localStorage
+    function loadHistory() {
+      try {
+        clipboardHistory = JSON.parse(localStorage.getItem('clipboard_history') || '[]');
+      } catch (e) {
+        console.error('Lỗi tải dữ liệu clipboard_history:', e);
+        clipboardHistory = [];
+      }
+      renderHistory();
+    }
+
+    // Badge CSS class tương ứng
+    function getBadgeClass(type) {
+      if (type === 'Báo cáo cuối ca') return 'badge-report';
+      if (type === 'Xuất data của ca') return 'badge-export';
+      if (type === 'Báo cáo & Data ca') return 'badge-merged';
+      return 'badge-other';
+    }
+
+    // Nhóm lịch sử theo ngày
+    function groupHistoryByDate(items) {
+      const groups = {};
+      const todayStr = new Date().toLocaleDateString('vi-VN');
+      
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayStr = yesterday.toLocaleDateString('vi-VN');
+
+      items.forEach(item => {
+        const itemDate = new Date(item.timestamp);
+        const itemDateStr = itemDate.toLocaleDateString('vi-VN');
+        
+        let groupTitle = `Ngày ${itemDateStr}`;
+        if (itemDateStr === todayStr) {
+          groupTitle = `Hôm nay - ${itemDateStr}`;
+        } else if (itemDateStr === yesterdayStr) {
+          groupTitle = `Hôm qua - ${itemDateStr}`;
+        }
+
+        if (!groups[groupTitle]) {
+          groups[groupTitle] = [];
+        }
+        groups[groupTitle].push(item);
+      });
+      return groups;
+    }
+
+    // Render danh sách
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+      const filterType = document.getElementById('filter-type').value;
+
+      const filteredItems = clipboardHistory.filter(item => {
+        const matchesSearch = item.content.toLowerCase().includes(searchQuery);
+        let matchesType = true;
+        if (filterType === 'report') {
+          matchesType = item.type === 'Báo cáo cuối ca';
+        } else if (filterType === 'export') {
+          matchesType = item.type === 'Xuất data của ca';
+        } else if (filterType === 'merged') {
+          matchesType = item.type === 'Báo cáo & Data ca';
+        } else if (filterType === 'other') {
+          matchesType = item.type === 'Khác';
+        }
+        return matchesSearch && matchesType;
+      });
+
+      if (filteredItems.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg class="hero-icon" style="width: 44px; height: 44px; margin: 0 auto; display: block;" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M2 4.75C2 3.784 2.784 3 3.75 3h4.836c.464 0 .909.184 1.237.513l1.414 1.414a.25.25 0 00.177.073h4.836c.966 0 1.75.784 1.75 1.75v8.5A1.75 1.75 0 0116.25 17H3.75A1.75 1.75 0 012 15.25V4.75zm10.25 7a.75.75 0 000-1.5H7.75a.75.75 0 000 1.5h4.5z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <p>Không tìm thấy lịch sử clipboard nào phù hợp.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const grouped = groupHistoryByDate(filteredItems);
+      let html = '';
+
+      Object.keys(grouped).forEach(dateTitle => {
+        html += `
+          <div class="date-group">
+            <div class="date-header">
+              <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.75 2a.75.75 0 01.75.75V4h7V2.75a.75.75 0 011.5 0V4h.25A2.75 2.75 0 0118 6.75v8.5A2.75 2.75 0 0115.25 18H4.75A2.75 2.75 0 012 15.25v-8.5A2.75 2.75 0 014.75 4H5V2.75A.75.75 0 015.75 2zm-1 5.5c-.69 0-1.25.56-1.25 1.25v6.5c0 .69.56 1.25 1.25 1.25h10.5c.69 0 1.25-.56 1.25-1.25v-6.5c0-.69-.56-1.25-1.25-1.25H4.75z" clip-rule="evenodd" /></svg>
+              ${dateTitle}
+            </div>
+        `;
+
+        grouped[dateTitle].forEach(item => {
+          const itemDate = new Date(item.timestamp);
+          const timeStr = itemDate.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+          const escapedContent = escapeHTML(item.content);
+          
+          html += `
+            <div class="clipboard-card">
+              <div class="card-meta">
+                <div class="badge-time-group">
+                  <span class="badge ${getBadgeClass(item.type)}">${item.type}</span>
+                  <span class="time-text">🕒 ${timeStr}</span>
+                </div>
+                <div class="card-actions">
+                  <button class="btn-icon btn-primary" onclick="copyItemContent(this, '${item.timestamp}')">
+                    <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M15.988 3.012A2.25 2.25 0 0118 5.25v6.5A2.25 2.25 0 0115.75 14H13.5v-1.5h2.25a.75.75 0 00.75-.75v-6.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 00-.75.75V7H6v-.75A2.25 2.25 0 018.25 3h7.738z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M2 9.25A2.25 2.25 0 014.25 7h7.5A2.25 2.25 0 0114 9.25v7.5A2.25 2.25 0 0111.75 19h-7.5A2.25 2.25 0 012 16.75v-7.5zm2.25-.75a.75.75 0 00-.75.75v7.5c0 .414.336.75.75.75h7.5a.75.75 0 00.75-.75v-7.5a.75.75 0 00-.75-.75h-7.5z" clip-rule="evenodd" /></svg>
+                    Sao chép lại
+                  </button>
+                  <button class="btn-icon btn-danger" onclick="deleteItem('${item.timestamp}')">
+                    <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.52.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5zM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4zM8.58 7.72a.75.75 0 00-1.5.06l.3 7.5a.75.75 0 101.5-.06l-.3-7.5zm4.34.06a.75.75 0 10-1.5-.06l-.3 7.5a.75.75 0 101.5.06l.3-7.5z" clip-rule="evenodd" /></svg>
+                    Xóa
+                  </button>
+                </div>
+              </div>
+              <pre class="clipboard-text">${escapedContent}</pre>
+            </div>
+          `;
+        });
+
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // Escape ký tự HTML để an toàn chống XSS
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+
+    // Thực hiện sao chép lại
+    window.copyItemContent = async function(btn, timestamp) {
+      const item = clipboardHistory.find(i => i.timestamp === timestamp);
+      if (item) {
+        const success = await copyToClipboard(item.content);
+        if (success) {
+          showToast('Đã sao chép lại nội dung vào clipboard!');
+          updateTimestampAndMoveToTop(item);
+        } else {
+          showToast('Sao chép thất bại', 'error');
+        }
+      }
+    };
+
+    // Đẩy lịch sử đã dùng lại lên đầu
+    function updateTimestampAndMoveToTop(item) {
+      const index = clipboardHistory.indexOf(item);
+      if (index > -1) {
+        clipboardHistory.splice(index, 1);
+      }
+      item.timestamp = new Date().toISOString();
+      clipboardHistory.unshift(item);
+      localStorage.setItem('clipboard_history', JSON.stringify(clipboardHistory));
+      renderHistory();
+    }
+
+    // Xóa một dòng lịch sử
+    window.deleteItem = function(timestamp) {
+      if (confirm('Bạn có chắc chắn muốn xóa dòng lịch sử này không?')) {
+        clipboardHistory = clipboardHistory.filter(i => i.timestamp !== timestamp);
+        localStorage.setItem('clipboard_history', JSON.stringify(clipboardHistory));
+        renderHistory();
+        showToast('Đã xóa mục khỏi lịch sử');
+      }
+    };
+
+    // Xóa toàn bộ lịch sử
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      if (clipboardHistory.length === 0) {
+        showToast('Không có dữ liệu lịch sử nào để xóa', 'error');
+        return;
+      }
+      if (confirm('Bạn có chắc chắn muốn xóa TOÀN BỘ lịch sử clipboard không? Hành động này không thể hoàn tác!')) {
+        clipboardHistory = [];
+        localStorage.removeItem('clipboard_history');
+        renderHistory();
+        showToast('Đã xóa sạch toàn bộ lịch sử clipboard');
+      }
+    });
+
+    // Sự kiện tìm kiếm và bộ lọc loại dữ liệu
+    document.getElementById('search-input').addEventListener('input', renderHistory);
+    document.getElementById('filter-type').addEventListener('change', renderHistory);
+
+    // Sự kiện nút Nối Clipboard
+    const btnMerge = document.getElementById('btn-merge-shift');
+    if (btnMerge) {
+      btnMerge.addEventListener('click', () => {
+        if (typeof window.openMergeModal === 'function') {
+          window.openMergeModal();
+        }
+      });
+    }
+
+    /* ========== LOGIC NỐI CLIPBOARD BÁO CÁO & XUẤT DATA THEO CA ========== */
+
+    // Kiểm tra có phải là mục Báo cáo cuối ca không (hỗ trợ cả metadata type và phân tích nội dung)
+    function isReportItem(item) {
+      if (!item || !item.content) return false;
+      if (item.type === 'Báo cáo & Data ca') return false;
+      if (item.type === 'Báo cáo cuối ca') return true;
+      return item.content.trim().startsWith('Giao ') && !/\n-{20,}\n/.test(item.content);
+    }
+
+    // Kiểm tra có phải là mục Xuất data của ca không
+    function isExportItem(item) {
+      if (!item || !item.content) return false;
+      if (item.type === 'Báo cáo & Data ca') return false;
+      if (item.type === 'Xuất data của ca') return true;
+      const c = item.content.trim();
+      return !c.startsWith('Giao ') && !/\n-{20,}\n/.test(c) && c.includes(' - ') && (c.includes('\n') || c.length > 10);
+    }
+
+    // Trích xuất mã ca (DD-MM-YYYY) từ một mục clipboard
+    function getItemShiftKey(item) {
+      if (!item) return '';
+      if (item.shift) return item.shift;
+
+      // Tìm chuỗi ca trong nội dung (ví dụ: Ca 23-11-2026, Ca 23/11/2026...)
+      const text = item.content || '';
+      const caMatch = text.match(/Ca\s*(\d{2})[-/](\d{2})[-/](\d{4})/i);
+      if (caMatch) {
+        return `${caMatch[1]}-${caMatch[2]}-${caMatch[3]}`;
+      }
+
+      // Trích xuất từ timestamp
+      if (item.timestamp) {
+        const date = new Date(item.timestamp);
+        if (!isNaN(date.getTime())) {
+          const year = date.getFullYear();
+          const month = String(date.getMonth() + 1).padStart(2, '0');
+          const day = String(date.getDate()).padStart(2, '0');
+          return `${day}-${month}-${year}`;
+        }
+      }
+      return '';
+    }
+
+    // Lấy danh sách các ca có dữ liệu Báo cáo hoặc Xuất data trong lịch sử
+    function getAvailableShiftKeys() {
+      const shiftMap = new Map();
+      clipboardHistory.forEach(item => {
+        if (isReportItem(item) || isExportItem(item)) {
+          const shiftKey = getItemShiftKey(item);
+          if (shiftKey) {
+            const time = new Date(item.timestamp).getTime() || 0;
+            const currentLatest = shiftMap.get(shiftKey) || 0;
+            if (time >= currentLatest) {
+              shiftMap.set(shiftKey, time);
+            }
+          }
+        }
+      });
+      return Array.from(shiftMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(entry => entry[0]);
+    }
+
+    // Mở modal Nối Clipboard
+    window.openMergeModal = function() {
+      vibrateShort();
+      const shifts = getAvailableShiftKeys();
+      const allReports = clipboardHistory.filter(i => isReportItem(i));
+      const allExports = clipboardHistory.filter(i => isExportItem(i));
+
+      if (allReports.length === 0 && allExports.length === 0) {
+        showToast('Không tìm thấy dữ liệu Báo cáo hoặc Xuất data trong lịch sử để nối', 'error');
+        return;
+      }
+
+      const select = document.getElementById('modal-merge-shift-select');
+      if (!select) return;
+      select.innerHTML = '';
+
+      // Tùy chọn thông minh: Ghép Báo cáo & Xuất data mới nhất bất kể ngày ca (rất hữu ích cho ca đêm)
+      if (allReports.length > 0 && allExports.length > 0) {
+        const optLatest = document.createElement('option');
+        optLatest.value = '__latest_pair__';
+        optLatest.textContent = '🌟 Ghép Báo cáo & Data mới nhất (Bất kể ca)';
+        select.appendChild(optLatest);
+      }
+
+      shifts.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s;
+        opt.textContent = `Ca ${s}`;
+        select.appendChild(opt);
+      });
+
+      // Mặc định chọn tùy chọn đầu tiên
+      const firstVal = select.options[0]?.value || '';
+      select.value = firstVal;
+      updateMergeModalView(firstVal);
+
+      const modal = document.getElementById('merge-modal');
+      if (modal) {
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+      document.body.classList.add('no-scroll');
+    };
+
+    // Đóng modal Nối Clipboard
+    window.closeMergeModal = function() {
+      vibrateShort();
+      const modal = document.getElementById('merge-modal');
+      if (modal) {
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+      document.body.classList.remove('no-scroll');
+    };
+
+    window.onMergeModalOverlayClick = function(e) {
+      if (e.target && e.target.id === 'merge-modal') {
+        closeMergeModal();
+      }
+    };
+
+    // Khi người dùng đổi ca trong modal
+    window.onMergeShiftChange = function() {
+      vibrateShort();
+      const select = document.getElementById('modal-merge-shift-select');
+      if (select) updateMergeModalView(select.value);
+    };
+
+    // Cập nhật thông tin giao diện và bản xem trước
+    function updateMergeModalView(shiftKey) {
+      const cardsContainer = document.getElementById('merge-status-cards');
+      const cleanupNotice = document.getElementById('merge-cleanup-info');
+      const previewBox = document.getElementById('merge-preview-content');
+      const submitBtn = document.getElementById('btn-execute-merge');
+      if (!cardsContainer || !previewBox || !submitBtn) return;
+
+      let reports = [];
+      let exports = [];
+
+      if (shiftKey === '__latest_pair__') {
+        reports = clipboardHistory.filter(i => isReportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        exports = clipboardHistory.filter(i => isExportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      } else {
+        const shiftItems = clipboardHistory.filter(i => getItemShiftKey(i) === shiftKey);
+        reports = shiftItems.filter(i => isReportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        exports = shiftItems.filter(i => isExportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      }
+
+      const latestReport = reports[0] || null;
+      const latestExport = exports[0] || null;
+
+      // 1. Thẻ trạng thái Báo cáo
+      let reportCardHtml = '';
+      if (latestReport) {
+        const d = new Date(latestReport.timestamp);
+        const tStr = !isNaN(d.getTime()) ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Vừa xong';
+        reportCardHtml = `
+          <div class="status-card found">
+            <div class="status-card-title">✓ Báo cáo cuối ca</div>
+            <div class="status-card-desc">Bản lúc ${tStr} (${reports.length} bản trong ca)</div>
+          </div>
+        `;
+      } else {
+        reportCardHtml = `
+          <div class="status-card missing">
+            <div class="status-card-title">⚠ Chưa có Báo cáo</div>
+            <div class="status-card-desc">Chưa tìm thấy báo cáo của ca này</div>
+          </div>
+        `;
+      }
+
+      // 2. Thẻ trạng thái Xuất data
+      let exportCardHtml = '';
+      if (latestExport) {
+        const d = new Date(latestExport.timestamp);
+        const tStr = !isNaN(d.getTime()) ? d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Vừa xong';
+        const lineCount = (latestExport.content.match(/\n/g) || []).length + 1;
+        exportCardHtml = `
+          <div class="status-card found">
+            <div class="status-card-title">✓ Xuất data của ca</div>
+            <div class="status-card-desc">${lineCount} điểm gas • ${tStr} (${exports.length} bản)</div>
+          </div>
+        `;
+      } else {
+        exportCardHtml = `
+          <div class="status-card missing">
+            <div class="status-card-title">⚠ Chưa có Xuất data</div>
+            <div class="status-card-desc">Chưa tìm thấy data của ca này</div>
+          </div>
+        `;
+      }
+      cardsContainer.innerHTML = reportCardHtml + exportCardHtml;
+
+      // 3. Thông báo bảo toàn lịch sử
+      if (cleanupNotice) {
+        cleanupNotice.style.display = 'flex';
+        cleanupNotice.innerHTML = `
+          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+          </svg>
+          <span>Tạo bản sao chép mới và giữ nguyên 100% lịch sử từng báo cáo của ca.</span>
+        `;
+      }
+
+      // 4. Bản xem trước nội dung nối
+      if (latestReport && latestExport) {
+        const reportLine = latestReport.content.trim();
+        // Căn chỉnh dải gạch ngang khớp với chiều dài dòng báo cáo, chặn cận [30, 36]
+        const dividerLength = Math.max(30, Math.min(reportLine.length, 36));
+        const divider = '-'.repeat(dividerLength);
+        const mergedPreview = `${reportLine}\n${divider}\n${latestExport.content.trim()}`;
+        previewBox.textContent = mergedPreview;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `
+          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+          </svg>
+          Nối &amp; Sao chép ngay
+        `;
+      } else if (latestReport) {
+        previewBox.textContent = `${latestReport.content.trim()}\n\n[⚠ Chưa có dữ liệu Xuất data của ca để nối]`;
+        submitBtn.disabled = true;
+      } else if (latestExport) {
+        previewBox.textContent = `[⚠ Chưa có dữ liệu Báo cáo cuối ca để nối]\n\n${latestExport.content.trim()}`;
+        submitBtn.disabled = true;
+      } else {
+        previewBox.textContent = 'Không có dữ liệu trong ca được chọn.';
+        submitBtn.disabled = true;
+      }
+    }
+
+    // Thực thi ghép nối, xóa trùng lặp và sao chép vào Clipboard
+    window.executeMergeShift = async function() {
+      const select = document.getElementById('modal-merge-shift-select');
+      if (!select) return;
+      const shiftKey = select.value;
+      if (!shiftKey) return;
+
+      let reports = [];
+      let exports = [];
+
+      if (shiftKey === '__latest_pair__') {
+        reports = clipboardHistory.filter(i => isReportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        exports = clipboardHistory.filter(i => isExportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      } else {
+        const shiftItems = clipboardHistory.filter(i => getItemShiftKey(i) === shiftKey);
+        reports = shiftItems.filter(i => isReportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        exports = shiftItems.filter(i => isExportItem(i)).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      }
+
+      if (reports.length === 0 || exports.length === 0) {
+        showToast('Thiếu Báo cáo hoặc Xuất data, không thể nối!', 'error');
+        return;
+      }
+
+      const latestReport = reports[0];
+      const latestExport = exports[0];
+
+      const reportLine = latestReport.content.trim();
+      const dividerLength = Math.max(30, Math.min(reportLine.length, 36));
+      const divider = '-'.repeat(dividerLength);
+      const mergedContent = `${reportLine}\n${divider}\n${latestExport.content.trim()}`;
+
+      const resolvedShift = (shiftKey === '__latest_pair__') ? (getItemShiftKey(latestReport) || getItemShiftKey(latestExport) || 'Mới nhất') : shiftKey;
+
+      // 1. Nếu ca này đã có bản ghép "Báo cáo & Data ca" trước đó, chỉ cập nhật/thay thế bản ghép cũ đó để tránh lặp bản ghép
+      clipboardHistory = clipboardHistory.filter(i => !(i.type === 'Báo cáo & Data ca' && (getItemShiftKey(i) === resolvedShift || i.content.trim() === mergedContent.trim())));
+
+      // 2. Thêm bản ghép mới lên đầu danh sách lịch sử (GIỮ NGUYÊN 100% tất cả các clipboard Báo cáo và Xuất data riêng lẻ)
+      const newMergedItem = {
+        content: mergedContent,
+        type: 'Báo cáo & Data ca',
+        timestamp: new Date().toISOString(),
+        shift: resolvedShift
+      };
+      clipboardHistory.unshift(newMergedItem);
+
+      // 4. Lưu vào LocalStorage
+      localStorage.setItem('clipboard_history', JSON.stringify(clipboardHistory));
+
+      // 5. Sao chép ngay vào bộ nhớ tạm hệ thống (Clipboard)
+      const copySuccess = await copyToClipboard(mergedContent);
+
+      // 6. Đóng modal và cập nhật giao diện
+      closeMergeModal();
+      renderHistory();
+
+      if (copySuccess) {
+        showToast(`Đã nối & sao chép thành công Ca ${shiftKey}!`);
+      } else {
+        showToast(`Đã nối xong Ca ${shiftKey}, nhưng lỗi sao chép clipboard`, 'error');
+      }
+    };
+
+
+    // Khởi tạo ban đầu
+    window.addEventListener('load', loadHistory);
+  
+// Hỗ trợ 3D Touch Quick Action: điều hướng về index.html để thêm điểm gas
+
+// Quick Action khi đã ở sẵn trang Clipboard
+window.quickActionClipboard = function() {
+  if (typeof loadHistory === 'function') {
+    loadHistory();
+  }
+};
+
+window.quickActionAddPoint = function() {
+  window.location.href = 'index.html?action=add_point';
+};
+
+
+
+/* ========== UNIFIED NAVIGATION & SIDEBAR JS ========== */
+const NAV_ICONS = {
+  sun: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zm-8-5a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5A.75.75 0 012 10zm13 0a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5A.75.75 0 0115 10zM4.343 4.343a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061L4.343 5.404a.75.75 0 010-1.06zm9.193 9.192a.75.75 0 011.06 0l1.061 1.061a.75.75 0 11-1.06 1.06l-1.061-1.06a.75.75 0 010-1.061zm0-9.192a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.062-1.06l1.061-1.061a.75.75 0 011.061 0zm-9.193 9.192a.75.75 0 010 1.061l-1.06 1.06a.75.75 0 11-1.062-1.06l1.061-1.061a.75.75 0 011.061 0zM10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" /></svg>',
+  moon: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>',
+  cog: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>'
+};
+
+function vibrateShort() {
+  if (navigator.vibrate) {
+    try { navigator.vibrate(10); } catch(e) {}
+  }
+}
+
+function openSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (!sidebar || !overlay) return;
+  if (window.sidebarSwipeCancelAnim) window.sidebarSwipeCancelAnim();
+  sidebar.style.left = '';
+  sidebar.style.transition = '';
+  overlay.style.opacity = '';
+  overlay.style.transition = '';
+  overlay.style.display = '';
+  if (!sidebar.classList.contains('open')) {
+    vibrateShort();
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+    document.body.classList.add('no-scroll');
+  }
+}
+
+function closeSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (!sidebar || !overlay) return;
+  if (window.sidebarSwipeCancelAnim) window.sidebarSwipeCancelAnim();
+  sidebar.style.left = '';
+  sidebar.style.transition = '';
+  overlay.style.opacity = '';
+  overlay.style.transition = '';
+  overlay.style.display = '';
+  sidebar.classList.remove('open');
+  overlay.classList.remove('active');
+  if (!document.querySelector('.modal[style*="display: flex"]')) {
+    document.body.classList.remove('no-scroll');
+  }
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar && sidebar.classList.contains('open')) {
+    vibrateShort();
+    closeSidebar();
+  } else {
+    openSidebar();
+  }
+}
+
+function updateThemeToggle() {
+  const themeIcon = document.getElementById('theme-icon');
+  const themeText = document.getElementById('theme-text');
+  if (!themeIcon || !themeText) return;
+
+  const savedTheme = localStorage.getItem('gas_theme');
+  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = savedTheme === 'dark' || (savedTheme !== 'light' && systemPrefersDark);
+
+  const btn = document.getElementById('theme-toggle');
+
+  if (!savedTheme) {
+    themeIcon.innerHTML = NAV_ICONS.cog;
+    themeText.textContent = 'Tự động (' + (isDark ? 'tối' : 'sáng') + ')';
+    if (btn) btn.setAttribute('aria-label', 'Đang dùng chế độ theo thiết bị');
+  } else if (isDark) {
+    themeIcon.innerHTML = NAV_ICONS.sun;
+    themeText.textContent = 'Chế độ sáng';
+    if (btn) btn.setAttribute('aria-label', 'Chuyển sang chế độ sáng');
+  } else {
+    themeIcon.innerHTML = NAV_ICONS.moon;
+    themeText.textContent = 'Chế độ tối';
+    if (btn) btn.setAttribute('aria-label', 'Chuyển sang chế độ tối');
+  }
+}
+
+function applySavedTheme() {
+  const savedTheme = localStorage.getItem('gas_theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  updateThemeToggle();
+}
+
+function toggleTheme() {
+  vibrateShort();
+  const savedTheme = localStorage.getItem('gas_theme');
+  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  let nextTheme;
+  if (!savedTheme) nextTheme = 'light';
+  else if (savedTheme === 'light') nextTheme = 'dark';
+  else nextTheme = null;
+
+  if (nextTheme) {
+    localStorage.setItem('gas_theme', nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    if (typeof showToast === 'function') {
+      showToast(nextTheme === 'dark' ? 'Đã chuyển sang chế độ tối' : 'Đã chuyển sang chế độ sáng', 'success');
+    }
+  } else {
+    localStorage.removeItem('gas_theme');
+    document.documentElement.removeAttribute('data-theme');
+    if (typeof showToast === 'function') {
+      showToast('Đã bật chế độ tự động theo thiết bị (' + (systemPrefersDark ? 'tối' : 'sáng') + ')', 'info');
+    }
+  }
+  updateThemeToggle();
+}
+
+function setupSidebarSwipe() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (!sidebar || !overlay) return;
+
+  const EDGE_THRESHOLD = 35;
+  let startX = 0;
+  let startY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let startTime = 0;
+  let isSwiping = false;
+  let isClosing = false;
+  let isDetermined = false;
+  let animTimeout = null;
+
+  window.sidebarSwipeCancelAnim = function() {
+    if (animTimeout) {
+      clearTimeout(animTimeout);
+      animTimeout = null;
+    }
+  };
+
+  function getSidebarWidth() {
+    return sidebar.offsetWidth || 310;
+  }
+
+  function handleTouchStart(e) {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const target = touch.target;
+    if (target && target.closest && target.closest('input, textarea, select')) return;
+
+    startX = touch.clientX;
+    startY = touch.clientY;
+    currentX = startX;
+    currentY = startY;
+    startTime = Date.now();
+    isDetermined = false;
+    isSwiping = false;
+
+    const isOpen = sidebar.classList.contains('open');
+    if (isOpen) {
+      isClosing = true;
+    } else {
+      if (startX <= EDGE_THRESHOLD) {
+        isClosing = false;
+      } else {
+        return;
+      }
+    }
+
+    if (animTimeout) {
+      clearTimeout(animTimeout);
+      animTimeout = null;
+    }
+  }
+
+  function handleTouchMove(e) {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    currentX = touch.clientX;
+    currentY = touch.clientY;
+    const deltaX = currentX - startX;
+    const deltaY = currentY - startY;
+
+    if (!isDetermined) {
+      const absX = Math.abs(deltaX);
+      const absY = Math.abs(deltaY);
+      if (absX < 8 && absY < 8) return;
+      isDetermined = true;
+
+      if (!isClosing) {
+        if (deltaX > 0 && absX > absY * 1.2) {
+          isSwiping = true;
+        } else {
+          isSwiping = false;
+          return;
+        }
+      } else {
+        if (deltaX < 0 && absX > absY * 1.2) {
+          isSwiping = true;
+        } else {
+          isSwiping = false;
+          return;
+        }
+      }
+    }
+
+    if (!isSwiping) return;
+    if (e.cancelable) e.preventDefault();
+
+    const sidebarW = getSidebarWidth();
+    sidebar.classList.add('swiping');
+
+    let currentPos;
+    if (!isClosing) {
+      currentPos = Math.min(0, -sidebarW + deltaX);
+      const ratio = Math.max(0, Math.min(1, (sidebarW + currentPos) / sidebarW));
+      overlay.style.display = 'block';
+      overlay.style.opacity = (ratio * 1).toFixed(3);
+    } else {
+      currentPos = Math.min(0, deltaX);
+      const ratio = Math.max(0, Math.min(1, (sidebarW + currentPos) / sidebarW));
+      overlay.style.opacity = (ratio * 1).toFixed(3);
+    }
+    sidebar.style.left = currentPos + 'px';
+  }
+
+  function handleTouchEnd() {
+    if (!isSwiping) return;
+    isSwiping = false;
+
+    const sidebarW = getSidebarWidth();
+    const deltaX = currentX - startX;
+    const duration = Date.now() - startTime;
+    const velocity = deltaX / duration;
+
+    sidebar.classList.remove('swiping');
+
+    if (!isClosing) {
+      if (deltaX > sidebarW * 0.35 || velocity > 0.4) {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = '0px';
+        overlay.style.opacity = '1';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.add('open');
+          overlay.classList.add('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+          document.body.classList.add('no-scroll');
+        }, 200);
+      } else {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = (-sidebarW) + 'px';
+        overlay.style.opacity = '0';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.remove('open');
+          overlay.classList.remove('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+          overlay.style.display = '';
+        }, 200);
+      }
+    } else {
+      if (deltaX < -sidebarW * 0.3 || velocity < -0.4) {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = (-sidebarW) + 'px';
+        overlay.style.opacity = '0';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.remove('open');
+          overlay.classList.remove('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+          overlay.style.display = '';
+          document.body.classList.remove('no-scroll');
+        }, 200);
+      } else {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = '0px';
+        overlay.style.opacity = '1';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.add('open');
+          overlay.classList.add('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+        }, 200);
+      }
+    }
+  }
+
+  document.addEventListener('touchstart', handleTouchStart, { passive: true });
+  document.addEventListener('touchmove', handleTouchMove, { passive: false });
+  document.addEventListener('touchend', handleTouchEnd, { passive: true });
+  document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-toggle');
+  if (menuBtn) {
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSidebar();
+    });
+  }
+
+  const closeBtn = document.getElementById('close-sidebar');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeSidebar();
+    });
+  }
+
+  const overlay = document.getElementById('sidebar-overlay');
+  if (overlay) {
+    overlay.addEventListener('click', () => {
+      closeSidebar();
+    });
+  }
+
+  applySavedTheme();
+  setupSidebarSwipe();
+});
+
+</script>
+
+  <!-- Modal Nối Báo Cáo & Xuất Data Theo Ca -->
+  <div id="merge-modal" class="modal-overlay" aria-hidden="true" onclick="onMergeModalOverlayClick(event)">
+    <div class="modal-dialog" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg class="hero-icon hero-icon-md" style="color:var(--vnpost-blue);" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M7 3.5A1.5 1.5 0 018.5 2h3.879a1.5 1.5 0 011.06.44l3.122 3.12A1.5 1.5 0 0117 6.622V12.5a1.5 1.5 0 01-1.5 1.5h-1v-3.379a3 3 0 00-.879-2.121L10.5 5.379A3 3 0 008.379 4.5H7v-1z" />
+            <path fill-rule="evenodd" d="M4.5 6A1.5 1.5 0 003 7.5v9A1.5 1.5 0 004.5 18h7a1.5 1.5 0 001.5-1.5v-5.879a1.5 1.5 0 00-.44-1.06L9.44 6.439A1.5 1.5 0 008.379 6H4.5zm2.25 4.5a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5zm0 3a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z" clip-rule="evenodd" />
+          </svg>
+          Nối Báo cáo &amp; Xuất data ca
+        </div>
+        <button class="btn-close-modal" onclick="closeMergeModal()" aria-label="Đóng">
+          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="modal-merge-shift-select">Chọn ca làm việc:</label>
+          <select id="modal-merge-shift-select" class="filter-select" style="width:100%;" onchange="onMergeShiftChange()">
+          </select>
+        </div>
+        
+        <div class="shift-status-cards" id="merge-status-cards">
+          <!-- Render trạng thái Báo cáo & Xuất data -->
+        </div>
+
+        <div id="merge-cleanup-info" class="cleanup-notice" style="display:none;">
+        </div>
+
+        <div class="preview-container">
+          <label class="form-label">Xem trước nội dung nối:</label>
+          <pre id="merge-preview-content" class="merge-preview-box">Đang tải bản xem trước...</pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal-cancel" onclick="closeMergeModal()">Hủy</button>
+        <button type="button" id="btn-execute-merge" class="btn-modal-submit" onclick="executeMergeShift()">
+          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+          </svg>
+          Nối &amp; Sao chép ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

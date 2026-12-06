@@ -1,0 +1,156 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+    tags:
+      - 'v*'
+
+jobs:
+  build-ios:
+    name: Build iOS IPA
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Environment
+        run: |
+          xcodebuild -version
+          node -v
+          npm -v
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www/assets
+          cp -r *.html www/ 2>/dev/null || true
+          cp -r *.png www/ 2>/dev/null || true
+          cp -r assets/* www/assets/ 2>/dev/null || true
+
+      - name: Sync Web Assets to Native iOS Project on macOS
+        run: |
+          npx cap sync ios
+
+      - name: Apply Custom Native iOS Files (AppIcon, Info.plist, SceneDelegate, GasWidget)
+        run: |
+          mkdir -p ios/App/App/Assets.xcassets/AppIcon.appiconset
+          cp -r resources/ios/AppIcon/* ios/App/App/Assets.xcassets/AppIcon.appiconset/
+          cp resources/ios/Info.plist ios/App/App/Info.plist
+          cp resources/ios/SceneDelegate.swift ios/App/App/SceneDelegate.swift
+          cp resources/ios/project.pbxproj ios/App/App.xcodeproj/project.pbxproj
+          cp resources/ios/App.entitlements ios/App/App/App.entitlements
+          mkdir -p ios/App/GasWidget
+          cp -r resources/ios/GasWidget/* ios/App/GasWidget/
+
+      - name: Build iOS App and Widget Extension with Xcode (Unsigned)
+        run: |
+          cd ios/App
+          if [ -d "App.xcworkspace" ]; then
+            TARGET="-workspace App.xcworkspace"
+          else
+            TARGET="-project App.xcodeproj"
+          fi
+          echo "=== Building App and GasWidgetExtension with scheme App ==="
+          set -o pipefail
+          xcodebuild $TARGET \
+            -scheme App \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            build 2>&1 | tee xcodebuild.log || {
+              echo "=== XCODEBUILD FAILED: Showing error summary ==="
+              grep -E "error:|FAILED" xcodebuild.log | head -n 40
+              exit 1
+            }
+
+      - name: Upload Build Log on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-failure-log
+          path: ios/App/xcodebuild.log
+
+      - name: Package unsigned IPA (including PlugIns / GasWidgetExtension)
+        run: |
+          cd ios/App/build/Build/Products/Debug-iphoneos
+          mkdir -p Payload
+          cp -r App.app Payload/
+          mkdir -p Payload/App.app/PlugIns
+          if [ -d "GasWidgetExtension.appex" ]; then
+            echo "Copying GasWidgetExtension.appex into Payload/App.app/PlugIns/..."
+            cp -r GasWidgetExtension.appex Payload/App.app/PlugIns/
+          fi
+
+          echo "=== Ensuring UIDesignRequiresCompatibility=false in Info.plist (Liquid Glass via plist) ==="
+          plutil -replace UIDesignRequiresCompatibility -bool false Payload/App.app/Info.plist || plutil -insert UIDesignRequiresCompatibility -bool false Payload/App.app/Info.plist || true
+
+          echo "=== Ad-hoc code signing ==="
+          if [ -d "Payload/App.app/PlugIns/GasWidgetExtension.appex" ]; then
+            if [ -f "$GITHUB_WORKSPACE/ios/App/GasWidget/GasWidget.entitlements" ]; then
+              codesign -f -s - --entitlements "$GITHUB_WORKSPACE/ios/App/GasWidget/GasWidget.entitlements" Payload/App.app/PlugIns/GasWidgetExtension.appex || true
+            else
+              codesign -f -s - Payload/App.app/PlugIns/GasWidgetExtension.appex || true
+            fi
+          fi
+          if [ -f "$GITHUB_WORKSPACE/ios/App/App/App.entitlements" ]; then
+            codesign -f -s - --entitlements "$GITHUB_WORKSPACE/ios/App/App/App.entitlements" Payload/App.app || true
+          else
+            codesign -f -s - Payload/App.app || true
+          fi
+          echo "=== Content of Payload/App.app/PlugIns ==="
+          ls -la Payload/App.app/PlugIns
+          zip -qr Gas-Manager-V2.ipa Payload
+          if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
+            cp Gas-Manager-V2.ipa "Gas-Manager-V2-${GITHUB_REF_NAME}.ipa"
+            ls -lh "Gas-Manager-V2-${GITHUB_REF_NAME}.ipa"
+          fi
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gas-Manager-V2-iOS-IPA
+          path: ios/App/build/Build/Products/Debug-iphoneos/Gas-Manager-V2.ipa
+          retention-days: 14
+
+      - name: Publish Latest IPA Release for Direct Download
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/master')
+        with:
+          tag_name: latest
+          name: "Gas Manager V2 Latest Build"
+          body: |
+            🚀 **Bản dựng Gas Manager V2 IPA mới nhất tự động từ CI/CD**
+            - Tải trực tiếp file `.ipa` bên dưới để cài đặt qua TrollStore / Sideloadly / AltStore / Scarlet.
+          files: ios/App/build/Build/Products/Debug-iphoneos/Gas-Manager-V2.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Versioned IPA Release (Permanent Archive)
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: "Gas Manager V2 ${{ github.ref_name }} (Stable Release)"
+          make_latest: "false"
+          body: |
+            📦 **Bản phát hành cố định Gas Manager V2 ${{ github.ref_name }}**
+            - Bản lưu trữ ổn định được build tự động từ tag `${{ github.ref_name }}` (không bị ghi đè bởi các bản `latest` về sau).
+            - Tải trực tiếp file `.ipa` bên dưới để cài đặt qua ESign / Feather / TrollStore / Sideloadly / AltStore / Scarlet.
+          files: ios/App/build/Build/Products/Debug-iphoneos/Gas-Manager-V2-${{ github.ref_name }}.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

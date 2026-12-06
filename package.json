@@ -1,0 +1,27 @@
+{
+  "name": "gas-v2",
+  "version": "1.0.0",
+  "description": "VNPost Gas Manager V2 - iOS App",
+  "main": "index.js",
+  "scripts": {
+    "sync": "npm run copy && npx cap sync ios",
+    "copy": "xcopy /E /Y /I *.html www\\ && xcopy /E /Y /I *.png www\\ && xcopy /E /Y /I assets www\\assets\\"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nhdien07122012/gas-v2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/nhdien07122012/gas-v2/issues"
+  },
+  "homepage": "https://github.com/nhdien07122012/gas-v2#readme",
+  "dependencies": {
+    "@capacitor/cli": "^8.6.0",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/ios": "^8.6.0"
+  }
+}

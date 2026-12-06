@@ -1,0 +1,20 @@
+{
+  "appId": "com.vnpost.gasmanager.v2",
+  "appName": "Gas Manager V2",
+  "webDir": "www",
+  "ios": {
+    "backgroundColor": "#005ba6",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#005ba6",
+      "showSpinner": false,
+      "launchAutoHide": true
+    },
+    "StatusBar": {
+      "style": "dark"
+    }
+  }
+}

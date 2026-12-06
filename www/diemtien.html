@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Đếm tiền theo mệnh giá - Quản lý điểm gas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<style>
+  /* ========== CSS VARIABLES FOR LIGHT MODE ========== */
+  :root {
+    --vnpost-blue: #005ba6;
+    --vnpost-blue-hover: #004680;
+    --vnpost-blue-light: #e8f2fa;
+    --vnpost-yellow: #f59e0b;
+    --primary: #005ba6;
+    --primary-dark: #004680;
+    --primary-light: #e8f2fa;
+    --secondary: #10b981;
+    --secondary-dark: #059669;
+    --danger: #ef4444;
+    --danger-dark: #dc2626;
+    --warning: #f59e0b;
+    --warning-dark: #d97706;
+    --info: #0284c7;
+    --success: #10b981;
+
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8fafc;
+    --bg-tertiary: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-modal: #ffffff;
+    --bg-input: #ffffff;
+    --bg-hover: #f1f5f9;
+    --bg-active: #e2e8f0;
+
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-tertiary: #64748b;
+    --text-inverse: #ffffff;
+    --text-muted: #94a3b8;
+
+    --border-color: #e2e8f0;
+    --border-light: #f1f5f9;
+    --border-dark: #cbd5e1;
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+    --shadow-dark: 0 2px 10px rgba(0,0,0,0.15);
+
+    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+    --radius-xs: 8px;
+    --radius-circle: 50%;
+
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s ease;
+    --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --opacity-disabled: 0.6;
+    --opacity-hover: 0.9;
+    --opacity-active: 0.8;
+
+    --font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-family-mono: 'Roboto Mono', 'Courier New', monospace;
+  }
+
+  /* ========== HEROICONS BASE ========== */
+  .hero-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+    color: currentColor;
+  }
+  .hero-icon-sm { width: 16px; height: 16px; }
+  .hero-icon-md { width: 22px; height: 22px; }
+  .hero-icon-lg { width: 26px; height: 26px; }
+  .hero-icon-xl { width: 32px; height: 32px; }
+  .hero-icon-inline { margin-right: 6px; }
+
+  /* ========== DARK MODE VARIABLES ========== */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --vnpost-blue: #38bdf8;
+      --vnpost-blue-hover: #0284c7;
+      --vnpost-blue-light: rgba(56, 189, 248, 0.14);
+      --vnpost-yellow: #fbbf24;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --primary-light: rgba(56, 189, 248, 0.14);
+      --secondary: #34d399;
+      --secondary-dark: #10b981;
+      --danger: #f87171;
+      --danger-dark: #ef4444;
+      --warning: #fbbf24;
+      --warning-dark: #f59e0b;
+      --info: #38bdf8;
+      --success: #34d399;
+
+      --bg-primary: #1e293b;
+      --bg-secondary: #0f172a;
+      --bg-tertiary: #1e293b;
+      --bg-card: #1e293b;
+      --bg-modal: #1e293b;
+      --bg-input: #0f172a;
+      --bg-hover: #334155;
+      --bg-active: #475569;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #94a3b8;
+      --text-inverse: #ffffff;
+      --text-muted: #64748b;
+
+      --border-color: #334155;
+      --border-light: #1e293b;
+      --border-dark: #475569;
+      --shadow: 0 2px 10px rgba(0,0,0,0.45);
+      --shadow-lg: 0 8px 25px rgba(0,0,0,0.55);
+      --shadow-dark: 0 2px 10px rgba(0,0,0,0.6);
+    }
+
+    header {
+      background: linear-gradient(135deg, #00457c 0%, #002d54 100%) !important;
+      color: var(--text-inverse) !important;
+    }
+    header h1, header p { color: var(--text-inverse) !important; }
+    .menu-back { color: var(--text-inverse) !important; }
+    .result-header { background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary)) !important; }
+  }
+
+  /* ========== CSS RESET & BASE STYLES ========== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    font-size: 16px;
+    transition: background-color 0.5s ease;
+    font-family: var(--font-family);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-dark) var(--bg-tertiary);
+  }
+
+  body {
+    font-family: var(--font-family);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+    min-height: 100vh;
+    transition: var(--transition-slow);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-weight: 400;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--vnpost-blue, #005ba6) 0%, #00457c 100%);
+    color: var(--text-inverse);
+    padding: 20px;
+    position: relative;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  header h1 {
+    font-size: 17px;
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 700;
+    font-family: var(--font-family);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  header h1 .hero-icon { width: 20px; height: 20px; }
+
+  header p {
+    opacity: 0.9;
+    font-size: 12px;
+    text-align: center;
+    font-family: var(--font-family);
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .menu-back {
+    position: absolute;
+    left: 18px;
+    top: 18px;
+    width: 44px;
+    height: 44px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: var(--text-inverse);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-family);
+    font-weight: 600;
+    transition: var(--transition);
+    z-index: 2;
+    padding: 0;
+  }
+  .menu-back:hover {
+    background: rgba(255,255,255,0.28);
+    transform: scale(1.05);
+  }
+  .menu-back .hero-icon { width: 22px; height: 22px; }
+
+  /* Kết quả trên cùng */
+  .result-header {
+    background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+    padding: 20px;
+    border-bottom: 2px solid var(--border-color);
+    display: none;
+  }
+
+  .total-display { text-align: center; margin-bottom: 15px; }
+
+  .total-amount {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 6px 0;
+    font-family: var(--font-family);
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    display: inline-block;
+  }
+  .total-amount:hover { transform: scale(1.05); opacity: 0.9; }
+  .total-amount:active { transform: scale(0.98); }
+
+  .comparison-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .comparison-item { text-align: center; min-width: 140px; }
+  .comparison-label {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-bottom: 3px;
+    font-family: var(--font-family);
+    font-weight: 500;
+  }
+  .comparison-value {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-family);
+  }
+  .revenue-total { color: var(--secondary); }
+  .difference { color: var(--warning); }
+  .positive { color: var(--secondary); }
+  .negative { color: var(--danger); }
+
+  /* Form nhập liệu */
+  .input-section { padding: 20px; }
+  .form-group { margin-bottom: 15px; }
+
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: var(--font-family);
+  }
+
+  select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    transition: var(--transition);
+    font-family: var(--font-family);
+    font-weight: 500;
+  }
+  select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 91, 166, 0.18);
+  }
+
+  .denominations-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+  }
+  .denominations-table th {
+    background: var(--bg-tertiary);
+    padding: 16px 15px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border-color);
+    font-family: var(--font-family);
+  }
+  .denominations-table td {
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    font-weight: 400;
+  }
+  .denominations-table tr:last-child td { border-bottom: none; }
+  .denominations-table tr:hover { background-color: var(--bg-hover); }
+
+  .denomination-info { display: flex; align-items: center; gap: 10px; }
+  .denomination-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-circle);
+    background: var(--primary);
+    color: var(--text-inverse);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    font-family: var(--font-family);
+  }
+  .denomination-text { display: flex; flex-direction: column; }
+  .denomination-value {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: var(--font-family);
+  }
+  .denomination-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-family: var(--font-family);
+    font-weight: 400;
+  }
+
+  .input-cell { width: 120px; }
+  .bill-input {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 13.5px;
+    text-align: center;
+    transition: var(--transition);
+    font-family: var(--font-family);
+    font-weight: 600;
+  }
+  .bill-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 91, 166, 0.18);
+    transform: translateY(-1px);
+  }
+
+  .quick-controls { display: flex; gap: 5px; margin-top: 5px; }
+  .quick-btn {
+    flex: 1;
+    padding: 4px 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    font-size: 12px;
+    transition: var(--transition-fast);
+    font-family: var(--font-family);
+    font-weight: 500;
+  }
+  .quick-btn:hover {
+    background: var(--primary);
+    color: var(--text-inverse);
+    border-color: var(--primary-dark);
+  }
+
+  /* Nút hành động */
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-family);
+    min-height: 46px;
+  }
+  .action-btn .hero-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .btn-primary {
+    background-color: var(--primary);
+    color: var(--text-inverse);
+    border: 1px solid var(--primary-dark);
+  }
+  .btn-primary:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 91, 166, 0.25);
+  }
+  .btn-secondary {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+  }
+  .btn-secondary:hover {
+    background-color: var(--bg-hover);
+    transform: translateY(-2px);
+    border-color: var(--border-dark);
+  }
+  .btn-success {
+    background-color: var(--secondary);
+    color: var(--text-inverse);
+    border: 1px solid var(--secondary-dark);
+  }
+  .btn-success:hover { background-color: var(--secondary-dark); transform: translateY(-2px); }
+  .btn-warning {
+    background-color: var(--warning);
+    color: var(--text-inverse);
+    border: 1px solid var(--warning-dark);
+  }
+  .btn-warning:hover { background-color: var(--warning-dark); transform: translateY(-2px); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) translateY(100px);
+    background: var(--primary);
+    color: var(--text-inverse);
+    padding: 16px 24px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 1000;
+    opacity: 0;
+    transition: var(--transition);
+    min-width: 280px;
+    text-align: center;
+    border: 1px solid var(--primary-dark);
+    font-family: var(--font-family);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .toast.show { transform: translate(-50%, -50%) translateY(0); opacity: 1; }
+  .toast.success { background: var(--secondary); border-color: var(--secondary-dark); }
+  .toast.error { background: var(--danger); border-color: var(--danger-dark); }
+  .toast.info { background: var(--info); border-color: var(--primary); }
+  .toast.warning { background: var(--warning); border-color: var(--warning-dark); }
+  .toast-icon { display: inline-flex; align-items: center; justify-content: center; }
+  .toast-icon .hero-icon { width: 20px; height: 20px; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg-tertiary); border-radius: var(--radius-sm); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-dark);
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--bg-tertiary);
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+  @keyframes pulseBorder {
+    0% { box-shadow: 0 0 0 0 rgba(0, 91, 166, 0.7); }
+    70% { box-shadow: 0 0 0 6px rgba(0, 91, 166, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 91, 166, 0); }
+  }
+  .bill-input.navigation-highlight { animation: pulseBorder 1s ease; }
+
+  /* Keyboard shortcuts hint */
+  .keyboard-hint {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 5px;
+    text-align: center;
+    font-family: var(--font-family);
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .keyboard-hint kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-dark);
+    border-radius: 4px;
+    font-family: var(--font-family-mono);
+    font-size: 0.75rem;
+  }
+  .keyboard-hint .hero-icon { color: var(--warning); }
+  @media (min-width: 768px) { .keyboard-hint { display: inline-flex; } }
+
+  @media (max-width: 768px) {
+    body { padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px)); }
+    header { padding: 18px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    header h1 { font-size: 1.4rem; }
+    .total-amount { font-size: 1.8rem; }
+    .comparison-row { gap: 15px; }
+    .comparison-item { min-width: 120px; }
+    .comparison-value { font-size: 1.3rem; }
+    .denominations-table { font-size: 0.9rem; }
+    .denominations-table th, .denominations-table td { padding: 12px 10px; }
+    .denomination-icon { width: 35px; height: 35px; font-size: 0.8rem; }
+    .action-buttons { flex-direction: column; gap: 12px; }
+    .action-btn {
+      min-width: 100%;
+      padding: 14px 18px;
+      min-height: 50px;
+      font-size: 16.5px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+    }
+    .action-btn .hero-icon {
+      width: 22px;
+      height: 22px;
+    }
+    .shift-selection-card {
+      padding: 14px 16px;
+    }
+    .shift-selection-card label,
+    label[for="select-shift"] {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    #select-shift {
+      font-size: 16px !important;
+      font-weight: 600;
+      padding: 12px 14px;
+      min-height: 48px;
+    }
+    .input-section { padding: 18px; }
+  }
+
+  @media (max-width: 480px) {
+    body { padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(8px + env(safe-area-inset-left, 0px)); }
+    header { padding: 15px; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+    header h1 { font-size: 1.2rem; }
+    header h1 .hero-icon { width: 22px; height: 22px; }
+    .denominations-table { display: block; overflow-x: auto; }
+    .input-cell { width: 100px; }
+    .bill-input { padding: 8px; font-size: 13px; }
+    .comparison-row { flex-direction: column; gap: 12px; }
+    .menu-back { padding: 6px 10px; font-size: 0.85rem; }
+    .action-btn { font-size: 16px; min-height: 48px; }
+    .shift-selection-card label, label[for="select-shift"] { font-size: 15.5px; }
+    #select-shift { font-size: 16px !important; min-height: 48px; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .quick-btn { background: var(--bg-secondary); border-color: var(--border-dark); }
+    .quick-btn:hover { background: var(--primary); }
+    .bill-input::placeholder { color: var(--text-muted); }
+    .container { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: var(--text-muted); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+    .denominations-table tr:hover { background-color: var(--bg-tertiary); }
+    .denominations-table { border-color: var(--border-dark); }
+    option { background-color: var(--bg-modal); color: var(--text-primary); font-family: var(--font-family); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .toast { transition: opacity 0.1s; }
+    button:hover, .menu-back:hover { transform: none !important; }
+  }
+
+  h1, h2, h3, h4, h5, h6 { font-weight: 600; font-family: var(--font-family); }
+  strong, b { font-weight: 700; font-family: var(--font-family); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.3s ease-out; }
+
+  /* ========== STAT CARDS ========== */
+  .stats-container { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+  .stat-card {
+    flex: 1;
+    min-width: 150px;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    border: 1px solid var(--border-color);
+  }
+  .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+  }
+  .stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary);
+    font-family: var(--font-family);
+    word-break: break-all;
+  }
+  .stat-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-top: 5px;
+    font-family: var(--font-family);
+    font-weight: 400;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .stat-label .hero-icon { width: 16px; height: 16px; }
+  .total-card { cursor: pointer; }
+  .total-card:active { transform: scale(0.98); }
+
+  /* ========== DENOMINATIONS GRID ========== */
+  .denominations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+  }
+  .denom-card {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: var(--transition);
+    box-shadow: var(--shadow);
+  }
+  .denom-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-lg);
+    background: var(--bg-hover);
+  }
+  .denom-card-header { display: flex; align-items: center; gap: 12px; }
+  .denom-card-body { display: flex; align-items: center; gap: 8px; }
+
+  .stepper-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-fast);
+    padding: 0;
+    flex-shrink: 0;
+    font-family: var(--font-family);
+  }
+  .stepper-btn:hover {
+    background: var(--primary);
+    color: var(--text-inverse);
+    border-color: var(--primary-dark);
+  }
+  .stepper-btn:active { transform: scale(0.95); }
+
+  .denom-card-body .bill-input {
+    flex: 1;
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 8px;
+    height: 40px;
+    border-radius: var(--radius-md);
+  }
+  .denom-card-footer { display: flex; gap: 8px; }
+  .denom-card-footer .quick-btn {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 0.85rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    font-weight: 600;
+  }
+  .denom-card-footer .quick-btn:hover {
+    background: var(--primary);
+    color: var(--text-inverse);
+    border-color: var(--primary-dark);
+  }
+
+  .shift-selection-card {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  .shift-selection-card label,
+  label[for="select-shift"] {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: var(--font-family);
+  }
+  #select-shift {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 600;
+    transition: var(--transition);
+    font-family: var(--font-family);
+    min-height: 48px;
+    cursor: pointer;
+  }
+  #select-shift:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 91, 166, 0.18);
+  }
+  #select-shift option {
+    font-size: 15.5px;
+    font-weight: 500;
+    padding: 8px;
+  }
+
+  @media (max-width: 576px) {
+    .denominations-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+    .denom-card { padding: 10px; gap: 8px; border-radius: var(--radius-md); }
+    .denom-card-header { gap: 8px; }
+    .denomination-icon { width: 36px; height: 36px; font-size: 0.8rem; }
+    .denomination-value { font-size: 0.95rem; }
+    .denomination-label { font-size: 0.8rem; }
+    .stepper-btn { width: 32px; height: 32px; font-size: 1.1rem; border-radius: var(--radius-xs); }
+    .denom-card-body .bill-input { font-size: 1rem; padding: 6px; height: 32px; border-radius: var(--radius-xs); }
+    .denom-card-footer .quick-btn { padding: 6px 4px; font-size: 0.8rem; border-radius: var(--radius-xs); }
+
+    .display-results-grid { display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .display-results-grid .stat-card { padding: 12px; min-width: 0; border-radius: var(--radius-md); }
+    .display-results-grid .stat-value { font-size: 1.25rem; }
+    .display-results-grid .stat-label { font-size: 0.8rem; margin-top: 3px; }
+
+    .action-btn { font-size: 16px; min-height: 48px; }
+    .shift-selection-card label, label[for="select-shift"] { font-size: 15.5px; }
+    #select-shift { font-size: 16px !important; min-height: 48px; }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .denom-card { border-color: var(--border-dark); }
+    .denom-card:hover { background-color: var(--bg-hover); border-color: var(--primary); }
+    .stepper-btn { background: var(--bg-secondary); border-color: var(--border-dark); }
+    .denom-card-footer .quick-btn { background: var(--bg-secondary); border-color: var(--border-dark); }
+    .shift-selection-card { border-color: var(--border-dark); }
+  }
+
+  /* ========== PAGE LOADING OVERLAY (Synchronized with index.html) ========== */
+  .page-loader-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: var(--bg-primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .page-loader-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .loader {
+    width: 32px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--vnpost-blue, #005ba6);
+    animation: loader-spin 0.8s linear infinite;
+  }
+  @keyframes loader-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Đồng bộ theme thủ công */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --vnpost-blue: #38bdf8;
+    --vnpost-blue-hover: #0284c7;
+    --vnpost-blue-light: rgba(56, 189, 248, 0.14);
+    --vnpost-yellow: #fbbf24;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --primary-light: rgba(56, 189, 248, 0.14);
+    --secondary: #34d399;
+    --secondary-dark: #10b981;
+    --danger: #f87171;
+    --danger-dark: #ef4444;
+    --warning: #fbbf24;
+    --warning-dark: #f59e0b;
+    --info: #38bdf8;
+    --success: #34d399;
+
+    --bg-primary: #1e293b;
+    --bg-secondary: #0f172a;
+    --bg-tertiary: #1e293b;
+    --bg-card: #1e293b;
+    --bg-modal: #1e293b;
+    --bg-input: #0f172a;
+    --bg-hover: #334155;
+    --bg-active: #475569;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-tertiary: #94a3b8;
+    --text-inverse: #ffffff;
+    --text-muted: #64748b;
+
+    --border-color: #334155;
+    --border-light: #1e293b;
+    --border-dark: #475569;
+    --shadow: 0 2px 10px rgba(0,0,0,0.45);
+    --shadow-lg: 0 8px 25px rgba(0,0,0,0.55);
+    --shadow-dark: 0 2px 10px rgba(0,0,0,0.6);
+  }
+  html[data-theme="dark"] header {
+    background: linear-gradient(135deg, #00457c 0%, #002d54 100%) !important;
+    color: var(--text-inverse) !important;
+  }
+  html[data-theme="dark"] header h1,
+  html[data-theme="dark"] header p {
+    color: var(--text-inverse) !important;
+  }
+  html[data-theme="dark"] .menu-back {
+    color: var(--text-inverse) !important;
+  }
+  html[data-theme="dark"] .result-header {
+    background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary)) !important;
+  }
+  html[data-theme="dark"] .quick-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border-dark);
+  }
+  html[data-theme="dark"] .quick-btn:hover {
+    background: var(--primary);
+  }
+  html[data-theme="dark"] .stepper-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border-dark);
+  }
+  html[data-theme="dark"] .stepper-btn:hover {
+    background: var(--primary);
+    color: var(--text-inverse);
+  }
+  html[data-theme="dark"] .denom-card {
+    border-color: var(--border-dark);
+  }
+  html[data-theme="dark"] .denom-card:hover {
+    background-color: var(--bg-hover);
+    border-color: var(--primary);
+  }
+  html[data-theme="dark"] .shift-selection-card {
+    border-color: var(--border-dark);
+  }
+  html[data-theme="dark"] .denominations-table tr:hover {
+    background-color: var(--bg-tertiary);
+  }
+  html[data-theme="dark"] .denominations-table {
+    border-color: var(--border-dark);
+  }
+  html[data-theme="dark"] option {
+    background-color: var(--bg-modal);
+    color: var(--text-primary);
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+    --vnpost-blue: #005ba6;
+    --vnpost-blue-hover: #004680;
+    --vnpost-blue-light: #e8f2fa;
+    --vnpost-yellow: #f59e0b;
+    --primary: #005ba6;
+    --primary-dark: #004680;
+    --primary-light: #e8f2fa;
+    --secondary: #10b981;
+    --secondary-dark: #059669;
+    --danger: #ef4444;
+    --danger-dark: #dc2626;
+    --warning: #f59e0b;
+    --warning-dark: #d97706;
+    --info: #0284c7;
+    --success: #10b981;
+
+    --bg-primary: #ffffff;
+    --bg-secondary: #f8fafc;
+    --bg-tertiary: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-modal: #ffffff;
+    --bg-input: #ffffff;
+    --bg-hover: #f1f5f9;
+    --bg-active: #e2e8f0;
+
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-tertiary: #64748b;
+    --text-inverse: #ffffff;
+    --text-muted: #94a3b8;
+
+    --border-color: #e2e8f0;
+    --border-light: #f1f5f9;
+    --border-dark: #cbd5e1;
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.04);
+    --shadow-dark: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  html[data-theme="light"] header {
+    background: linear-gradient(135deg, var(--vnpost-blue, #005ba6) 0%, #00457c 100%) !important;
+    color: var(--text-inverse) !important;
+  }
+
+
+  /* ========== UNIFIED APP HEADER (VNPost Brand Style) ========== */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-card);
+    position: relative;
+    text-align: center;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+
+  .menu-toggle {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-subtle, var(--bg-tertiary, #f1f5f9));
+    border: 1px solid var(--border-card, #e2e8f0);
+    border-radius: 10px;
+    color: var(--text-main, var(--text-primary, #0f172a));
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .menu-toggle:hover {
+    background: var(--bg-hover, #f1f5f9);
+    color: var(--vnpost-blue, #005ba6);
+    border-color: var(--vnpost-blue-border, #bfdbfe);
+  }
+  .menu-toggle:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  .header-home-btn {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-subtle, var(--bg-tertiary, #f1f5f9));
+    border: 1px solid var(--border-card, #e2e8f0);
+    border-radius: 10px;
+    color: var(--text-main, var(--text-primary, #0f172a));
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 2;
+  }
+  .header-home-btn:hover {
+    background: var(--bg-hover, #f1f5f9);
+    color: var(--vnpost-blue, #005ba6);
+    border-color: var(--vnpost-blue-border, #bfdbfe);
+  }
+  .header-home-btn:active {
+    transform: translateY(-50%) scale(0.95);
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    padding: 0 52px;
+    min-width: 0;
+  }
+  .brand-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 20.5px;
+    font-weight: 700;
+    color: var(--vnpost-blue, #005ba6);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+  .brand-subtitle {
+    font-size: 14.5px;
+    color: var(--text-secondary, #334155);
+    font-weight: 500;
+    line-height: 1.35;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* ========== UNIFIED SIDEBAR DRAWER ========== */
+  .overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0.22s;
+    will-change: opacity;
+  }
+  .overlay.open, .overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: -330px;
+    width: 310px;
+    max-width: 85vw;
+    height: 100%;
+    background: var(--bg-sidebar, var(--bg-card, #ffffff));
+    box-shadow: 0 10px 20px -3px rgb(0 0 0 / 0.14), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+    z-index: 1001;
+    transition: left 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-card, #e2e8f0);
+    touch-action: pan-y;
+    will-change: left;
+  }
+  .sidebar.open { left: 0; }
+  .sidebar.swiping { transition: none !important; will-change: left; }
+
+  .sidebar-header {
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 18px;
+    background: linear-gradient(135deg, var(--vnpost-blue, #005ba6), var(--vnpost-blue-hover, #004680));
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sidebar-header h2 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.2px;
+    margin: 0;
+  }
+  .close-sidebar {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s ease;
+  }
+  .close-sidebar:hover { opacity: 0.8; }
+
+  .sidebar-content {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-secondary, #334155);
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s ease;
+  }
+  .sidebar-item:hover {
+    background: var(--bg-hover, #f1f5f9);
+    color: var(--vnpost-blue, #005ba6);
+  }
+  .sidebar-item:active { transform: scale(0.98); }
+  .sidebar-item.active {
+    background: var(--vnpost-blue-light, rgba(0, 91, 166, 0.1));
+    color: var(--vnpost-blue, #005ba6);
+    border-color: var(--vnpost-blue-border, #bfdbfe);
+  }
+
+  .sidebar-item .hero-icon,
+  .sidebar-item #theme-icon svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: var(--text-muted, #94a3b8);
+  }
+  .sidebar-item:hover .hero-icon,
+  .sidebar-item:hover #theme-icon svg,
+  .sidebar-item.active .hero-icon {
+    color: var(--vnpost-blue, #005ba6);
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--border-card, #e2e8f0);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-muted, #94a3b8);
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .app-header { padding: 12px 14px; }
+  }
+
+</style>
+<script>
+  (() => {
+    const savedTheme = localStorage.getItem('gas_theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'gas_theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+        document.documentElement.setAttribute('data-theme', e.newValue);
+      }
+    });
+  })();
+</script>
+</head>
+<body>
+    <!-- Page Loading Overlay -->
+    <div id="page-loader" class="page-loader-overlay" aria-live="polite" aria-label="Đang tải dữ liệu">
+        <div class="loader"></div>
+    </div>
+
+      <!-- Sidebar Overlay -->
+  <div class="overlay" id="sidebar-overlay"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>Danh mục quản lý</h2>
+      <button class="close-sidebar" id="close-sidebar" aria-label="Đóng menu">
+        <svg class="hero-icon hero-icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+    <div class="sidebar-content">
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='index.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z" clip-rule="evenodd" />
+        </svg>
+        Quản lý điểm gas
+      </button>
+      <button class="sidebar-item active" onclick="closeSidebar(); window.location.href='diemtien.html'">
+        <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 7.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z" />
+          <path fill-rule="evenodd" d="M1.5 4.875C1.5 3.839 2.34 3 3.375 3h17.25c1.035 0 1.875.839 1.875 1.875v9.75c0 1.036-.84 1.875-1.875 1.875H3.375A1.875 1.875 0 0 1 1.5 14.625v-9.75ZM8.25 9.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM18.75 9a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V9.75a.75.75 0 0 0-.75-.75h-.008ZM4.5 9.75A.75.75 0 0 1 5.25 9h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H5.25a.75.75 0 0 1-.75-.75V9.75Z" clip-rule="evenodd" />
+        </svg>
+        Đếm tiền
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=expense'">
+        <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2.5 4A1.5 1.5 0 001 5.5V6h18v-.5A1.5 1.5 0 0017.5 4h-15zM19 8.5H1v6A1.5 1.5 0 002.5 16h15a1.5 1.5 0 001.5-1.5v-6zM3 13.25a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5a.75.75 0 01-.75-.75zm4.75-.75a.75.75 0 000 1.5h3.5a.75.75 0 000-1.5h-3.5z" clip-rule="evenodd" />
+        </svg>
+        <span>Quản lý chi tiêu ca</span>
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=outofhours'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+        </svg>
+        Thêm điểm ngoài ca
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=queue'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+        </svg>
+        <span>Hàng đợi đồng bộ</span>
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=batchstatus'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.451a.75.75 0 000-1.5H4.5a.75.75 0 00-.75.75v3.75a.75.75 0 001.5 0v-2.138l.385.385a7 7 0 0011.758-3.15.75.75 0 00-2.08-.892ZM4.688 8.576a5.5 5.5 0 019.201-2.466l.312.311h-2.451a.75.75 0 000 1.5H15.5a.75.75 0 00.75-.75V3.421a.75.75 0 00-1.5 0v2.138l-.385-.385A7 7 0 002.607 8.324a.75.75 0 002.081.252Z" clip-rule="evenodd" />
+        </svg>
+        Chuyển tất cả chưa nộp
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='vitri.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="m9.69 18.933.003.001C9.89 19.02 10 19.02 10.11 18.934l.004-.002.01-.005a20.086 20.086 0 001.838-1.295A21.36 21.36 0 0015.5 12.87c1.336-1.614 2-3.435 2-5.37a7.5 7.5 0 10-15 0c0 1.935.664 3.756 2 5.37a21.36 21.36 0 003.548 4.762 20.086 20.086 0 001.838 1.295l.01.005.004.002.001.001ZM10 10.5a3 3 0 100-6 3 3 0 000 6Z" clip-rule="evenodd" />
+        </svg>
+        Quản lý vị trí
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='tinhluong.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1zm-3 3a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-3-1a1 1 0 011 1v2a1 1 0 11-2 0v-2a1 1 0 011-1z" clip-rule="evenodd" />
+        </svg>
+        Tính công &amp; lương
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=quickview'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+          <path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+        </svg>
+        Xem nhanh điểm (ca)
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='tinhgascon.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 2a.75.75 0 01.75.75v.258a33.12 33.12 0 013.722.505.75.75 0 11-.244 1.48 31.623 31.623 0 00-3.478-.48v3.424l3.18 3.18a3.25 3.25 0 01.952 2.298V14a3 3 0 01-3 3H8.118a3 3 0 01-3-3v-.585a3.25 3.25 0 01.952-2.298l3.18-3.18V4.513c-1.168.1-2.33.262-3.478.48a.75.75 0 11-.244-1.48 33.124 33.124 0 013.722-.505V2.75A.75.75 0 0110 2z" clip-rule="evenodd" />
+        </svg>
+        Tính tiền gas còn lại
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='dudoandiemgas.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+        </svg>
+        Dự đoán điểm gas
+      </button>
+      <button class="sidebar-item " onclick="closeSidebar(); window.location.href='clipboard.html'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M15.988 3.012A2.25 2.25 0 0118 5.25v6.5A2.25 2.25 0 0115.75 14H13.5v-1.5h2.25a.75.75 0 00.75-.75v-6.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 00-.75.75V7H6v-.75A2.25 2.25 0 018.25 3h7.738z" clip-rule="evenodd" />
+          <path fill-rule="evenodd" d="M2 9.25A2.25 2.25 0 014.25 7h7.5A2.25 2.25 0 0114 9.25v7.5A2.25 2.25 0 0111.75 19h-7.5A2.25 2.25 0 012 16.75v-7.5zm2.25-.75a.75.75 0 00-.75.75v7.5c0 .414.336.75.75.75h7.5a.75.75 0 00.75-.75v-7.5a.75.75 0 00-.75-.75h-7.5z" clip-rule="evenodd" />
+        </svg>
+        Lưu Clipboard
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=export'">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M10 3a.75.75 0 01.75.75v7.5a.75.75 0 01-1.5 0v-7.5A.75.75 0 0110 3z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M6.22 6.22a.75.75 0 011.06 0L10 8.94l2.72-2.72a.75.75 0 111.06 1.06l-3.25 3.25a.75.75 0 01-1.06 0L6.22 7.28a.75.75 0 010-1.06z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M2.5 12.25a.75.75 0 01.75-.75h13.5a.75.75 0 010 1.5H3.25a.75.75 0 01-.75-.75zM3.25 15.25a.75.75 0 000 1.5h13.5a.75.75 0 000-1.5H3.25z" clip-rule="evenodd" />
+        </svg>
+        Xuất data của ca
+      </button>
+      <button class="sidebar-item" id="theme-toggle" type="button" onclick="toggleTheme()">
+        <span id="theme-icon" style="display:inline-flex;align-items:center;justify-content:center;"></span>
+        <span id="theme-text">Chế độ tối</span>
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar(); window.location.href='index.html?action=help';">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM8.94 6.94a.75.75 0 11-1.061-1.061 3 3 0 112.871 5.026v.345a.75.75 0 01-1.5 0v-.5c0-.72.57-1.172 1.081-1.287A1.5 1.5 0 108.94 6.94zM10 15a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+        </svg>
+        Trợ giúp
+      </button>
+      <button class="sidebar-item" onclick="closeSidebar()">
+        <svg class="hero-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+        Đóng
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <p>Gas Manager &copy; 2026</p>
+    </div>
+  </div>
+
+  <div class="container">
+            <header class="app-header">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Mở menu">
+        <svg class="hero-icon hero-icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zM2 10a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 10zm0 5.25a.75.75 0 01.75-.75h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z" clip-rule="evenodd" />
+        </svg>
+      </button>
+      <div class="brand">
+        <div class="brand-info">
+          <div class="brand-title-row">
+            <h1 class="brand-title">Đếm tiền theo mệnh giá</h1>
+          </div>
+          <span class="brand-subtitle">Trang đếm tiền cuối ca</span>
+        </div>
+      </div>
+      <button class="header-home-btn" onclick="window.location.href='index.html'" aria-label="Về trang chủ">
+        <svg class="hero-icon hero-icon-md" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </header>
+
+        <!-- KẾT QUẢ ĐẾM TIỀN -->
+        <div class="stats-container display-results-grid" id="result-header" style="display: none; padding: 20px 20px 5px 20px; border-bottom: 2px solid var(--border-color);">
+            <div class="stat-card total-card" id="total-amount-card" onclick="copyTotalOnly()" title="Nhấp để sao chép số tiền">
+                <div class="stat-value" id="total-amount">0 ₫</div>
+                <div class="stat-label">
+                    <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 7.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5Z" />
+                        <path fill-rule="evenodd" d="M1.5 4.875C1.5 3.839 2.34 3 3.375 3h17.25c1.035 0 1.875.839 1.875 1.875v9.75c0 1.036-.84 1.875-1.875 1.875H3.375A1.875 1.875 0 0 1 1.5 14.625v-9.75ZM8.25 9.75a3.75 3.75 0 1 1 7.5 0 3.75 3.75 0 0 1-7.5 0ZM18.75 9a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V9.75a.75.75 0 0 0-.75-.75h-.008ZM4.5 9.75A.75.75 0 0 1 5.25 9h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H5.25a.75.75 0 0 1-.75-.75V9.75Z" clip-rule="evenodd" />
+                    </svg>
+                    Tổng đếm được
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value revenue-total" id="revenue-total">0 ₫</div>
+                <div class="stat-label">
+                    <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M15.22 6.268a.75.75 0 0 1 .968-.431l5.942 2.28a.75.75 0 0 1 .431.97l-2.28 5.94a.75.75 0 1 1-1.4-.537l1.63-4.251-1.086.484a11.2 11.2 0 0 0-5.45 5.173.75.75 0 0 1-1.199.19L9 12.312l-6.22 6.22a.75.75 0 0 1-1.06-1.061l6.75-6.75a.75.75 0 0 1 1.06 0l3.606 3.606a12.695 12.695 0 0 1 5.68-4.974l1.086-.483-4.251-1.632a.75.75 0 0 1-.432-.97Z" clip-rule="evenodd" />
+                    </svg>
+                    Doanh thu ca
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value difference" id="difference-amount">0 ₫</div>
+                <div class="stat-label">
+                    <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 9a.75.75 0 0 0-1.5 0v2.25H9a.75.75 0 0 0 0 1.5h2.25V15a.75.75 0 0 0 1.5 0v-2.25H15a.75.75 0 0 0 0-1.5h-2.25V9Z" clip-rule="evenodd" />
+                    </svg>
+                    Chênh lệch
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="status-text">-</div>
+                <div class="stat-label">
+                    <svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9Zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0Z" clip-rule="evenodd" />
+                    </svg>
+                    Tình trạng
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM NHẬP LIỆU -->
+        <div class="input-section">
+            <div class="shift-selection-card">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="select-shift">Chọn ca cần đếm tiền:</label>
+                    <select id="select-shift">
+                        <option value="">-- Chọn ca --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0 10px 0; flex-wrap: wrap; gap: 10px;">
+                <h3 style="color: var(--text-primary); font-family: var(--font-family); font-weight: 600; margin: 0;">Nhập số lượng tờ tiền:</h3>
+                <p class="keyboard-hint" style="margin: 0;">
+                    <svg class="hero-icon hero-icon-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 .75a8.25 8.25 0 0 0-4.135 15.39c.547.32.8.93.827 1.636l.013.214c.014.19.03.378.052.566.067.555.244 1.09.525 1.575a.75.75 0 0 0 1.26.026 3.75 3.75 0 0 0 .637-2.02l-.001-.323-.001-.077a.75.75 0 0 1 .016-.15A3 3 0 0 1 12 15.75h.001a3 3 0 0 1 2.805 1.847.75.75 0 0 1 .005.592l-.002.009a3.75 3.75 0 0 0 .637 2.228.75.75 0 0 0 1.268-.053c.283-.484.457-1.006.522-1.55a18.15 18.15 0 0 0 .056-.617l.013-.214c.026-.705.28-1.315.827-1.635A8.25 8.25 0 0 0 12 .75Z" />
+                    </svg>
+                    <strong>Mẹo:</strong> <kbd>Enter</kbd> chuyển ô • <kbd>Ctrl+Enter</kbd> tính • <kbd>ESC</kbd> về ô đầu
+                </p>
+            </div>
+
+            <!-- Grid chứa các thẻ mệnh giá -->
+            <div class="denominations-grid" id="denominations-grid"></div>
+
+            <div class="action-buttons">
+                <button class="action-btn btn-primary" onclick="calculateTotal(true)">
+                    <svg class="hero-icon hero-icon-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M6.32 1.827a49.255 49.255 0 0 1 11.36 0c1.497.174 2.57 1.46 2.57 2.93V19.5a3 3 0 0 1-3 3H6.75a3 3 0 0 1-3-3V4.757c0-1.47 1.073-2.756 2.57-2.93ZM7.5 11.25a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H8.25a.75.75 0 0 1-.75-.75v-.008Zm.75 3a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V15a.75.75 0 0 0-.75-.75H8.25Zm-.75 6a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75H8.25a.75.75 0 0 1-.75-.75V20.25Zm3.75-3a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V18a.75.75 0 0 0-.75-.75H11.25Zm-.75-3a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Zm3.75 3a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V18a.75.75 0 0 0-.75-.75h-.008Zm-.75-3a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008Zm3.75 3a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V18a.75.75 0 0 0-.75-.75h-.008Zm-.75-3a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008ZM15.75 6a.75.75 0 0 0-.75.75v.008c0 .414.336.75.75.75h.008a.75.75 0 0 0 .75-.75V6.75a.75.75 0 0 0-.75-.75h-.008Z" clip-rule="evenodd" />
+                    </svg>
+                    Tính toán
+                </button>
+                <button class="action-btn btn-secondary" onclick="resetForm()">
+                    <svg class="hero-icon hero-icon-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M4.755 10.059a7.5 7.5 0 0 1 12.548-3.364l1.903 1.903h-3.183a.75.75 0 1 0 0 1.5h4.992a.75.75 0 0 0 .75-.75V4.356a.75.75 0 0 0-1.5 0v3.18l-1.9-1.9A9 9 0 0 0 3.306 9.67a.75.75 0 1 0 1.45.388Zm15.408 3.352a.75.75 0 0 0-.919.53 7.5 7.5 0 0 1-12.548 3.364l-1.902-1.903h3.183a.75.75 0 0 0 0-1.5H2.984a.75.75 0 0 0-.75.75v4.992a.75.75 0 0 0 1.5 0v-3.18l1.9 1.9a9 9 0 0 0 15.059-4.035.75.75 0 0 0-.53-.918Z" clip-rule="evenodd" />
+                    </svg>
+                    Nhập lại
+                </button>
+                <button class="action-btn btn-success" onclick="saveCount()">
+                    <svg class="hero-icon hero-icon-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M3.375 3C2.339 3 1.5 3.84 1.5 4.875v.75c0 1.036.84 1.875 1.875 1.875h17.25c1.035 0 1.875-.84 1.875-1.875v-.75C22.5 3.839 21.66 3 20.625 3H3.375Z" />
+                        <path fill-rule="evenodd" d="m3.087 9 .54 9.176A3 3 0 0 0 6.62 21h10.757a3 3 0 0 0 2.995-2.824L20.913 9H3.087Zm6.133 2.845a.75.75 0 0 1 1.06 0l1.72 1.72 1.72-1.72a.75.75 0 1 1 1.06 1.06l-1.72 1.72 1.72 1.72a.75.75 0 1 1-1.06 1.06L12 15.685l-1.72 1.72a.75.75 0 1 1-1.06-1.06l1.72-1.72-1.72-1.72a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                    </svg>
+                    Lưu kết quả
+                </button>
+                <button class="action-btn btn-warning" onclick="copyToClipboard()">
+                    <svg class="hero-icon hero-icon-sm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M10.5 3A1.501 1.501 0 0 0 9 4.5h6A1.5 1.5 0 0 0 13.5 3h-3Zm-2.693.178A3 3 0 0 1 10.5 1.5h3a3 3 0 0 1 2.694 1.678c.497.042.992.092 1.486.15 1.497.173 2.57 1.46 2.57 2.929V19.5a3 3 0 0 1-3 3H6.75a3 3 0 0 1-3-3V6.257c0-1.47 1.073-2.756 2.57-2.93.493-.057.989-.107 1.487-.15Z" clip-rule="evenodd" />
+                    </svg>
+                    Sao chép
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon" id="toast-icon"></span>
+        <span id="toast-message">Đã sao chép vào clipboard!</span>
+    </div>
+
+    <script>
+        // ========== HEROICONS LIBRARY ==========
+        const ICONS = {
+            checkCircle: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd" /></svg>',
+            xCircle: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z" clip-rule="evenodd" /></svg>',
+            warning: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003ZM12 8.25a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9a.75.75 0 0 1 .75-.75Zm0 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd" /></svg>',
+            info: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm8.706-1.442c1.146-.573 2.437.463 2.126 1.706l-.709 2.836.042-.02a.75.75 0 0 1 .67 1.34l-.04.022c-1.147.573-2.438-.463-2.127-1.706l.71-2.836-.042.02a.75.75 0 1 1-.671-1.34l.041-.022ZM12 9a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z" clip-rule="evenodd" /></svg>'
+        };
+
+        // Loại bỏ emoji ở đầu chuỗi thông báo (nếu còn sót)
+        function stripLeadingEmoji(str) {
+            if (!str) return '';
+            return str.replace(/^[\u{1F000}-\u{1FAFF}\u{2190}-\u{27BF}\u{2B00}-\u{2BFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE0F}\u{200D}\s]+/u, '').trim() || str.trim();
+        }
+
+        // Danh sách mệnh giá tiền Việt Nam
+        const denominations = [
+            { value: 500000, label: "500,000 VNĐ", short: "500K", color: "#ff6b6b" },
+            { value: 200000, label: "200,000 VNĐ", short: "200K", color: "#4ecdc4" },
+            { value: 100000, label: "100,000 VNĐ", short: "100K", color: "#45b7d1" },
+            { value: 50000, label: "50,000 VNĐ", short: "50K", color: "#96ceb4" },
+            { value: 20000, label: "20,000 VNĐ", short: "20K", color: "#feca57" },
+            { value: 10000, label: "10,000 VNĐ", short: "10K", color: "#ff9ff3" },
+            { value: 5000, label: "5,000 VNĐ", short: "5K", color: "#54a0ff" },
+            { value: 2000, label: "2,000 VNĐ", short: "2K", color: "#5f27cd" },
+            { value: 1000, label: "1,000 VNĐ", short: "1K", color: "#c8d6e5" }
+        ];
+
+        let selectedShiftRevenue = 0;
+        let currentCalculations = [];
+        let currentInputIndex = 0;
+        let inputElements = [];
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        // ========== TOAST (với SVG icon) ==========
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            let iconKey = 'checkCircle';
+            if (type === 'error') iconKey = 'xCircle';
+            else if (type === 'warning') iconKey = 'warning';
+            else if (type === 'info') iconKey = 'info';
+
+            toastIcon.innerHTML = ICONS[iconKey];
+            toastMessage.textContent = stripLeadingEmoji(message);
+            toast.className = `toast ${type} show`;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function validateNumberInput(input) {
+            let value = input.value;
+            value = value.replace(/[^\d]/g, '');
+            if (value.length > 6) value = value.substring(0, 6);
+            if (value.length > 1 && value.startsWith('0')) value = value.replace(/^0+/, '');
+            input.value = value;
+            return value;
+        }
+
+        function initializeEnterNavigation() {
+            inputElements = Array.from(document.querySelectorAll('.bill-input'));
+            if (inputElements.length === 0) return;
+
+            inputElements.sort((a, b) => {
+                const rectA = a.getBoundingClientRect();
+                const rectB = b.getBoundingClientRect();
+                return rectA.top - rectB.top || rectA.left - rectB.left;
+            });
+
+            inputElements.forEach((input, index) => {
+                input.removeEventListener('keydown', handleEnterNavigation);
+                input.addEventListener('keydown', handleEnterNavigation);
+                input.dataset.inputIndex = index;
+
+                input.addEventListener('focus', function() {
+                    currentInputIndex = index;
+                    highlightInput(input);
+                });
+
+                input.addEventListener('blur', function() {
+                    setTimeout(() => {
+                        if (document.activeElement !== input) {
+                            input.style.boxShadow = '';
+                            input.style.borderColor = '';
+                        }
+                    }, 100);
+                });
+            });
+        }
+
+        function handleEnterNavigation(event) {
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                event.preventDefault();
+                const currentIndex = parseInt(this.dataset.inputIndex) || currentInputIndex;
+                let nextIndex = currentIndex + 1;
+                if (nextIndex >= inputElements.length) nextIndex = 0;
+                if (inputElements[nextIndex]) {
+                    inputElements[nextIndex].focus();
+                    setTimeout(() => { inputElements[nextIndex].select(); }, 10);
+                    currentInputIndex = nextIndex;
+                }
+            }
+        }
+
+        function highlightInput(input) {
+            inputElements.forEach(el => el.classList.remove('navigation-highlight'));
+            input.classList.add('navigation-highlight');
+        }
+
+        function focusFirstInput() {
+            if (inputElements.length > 0) {
+                inputElements[0].focus();
+                inputElements[0].select();
+                currentInputIndex = 0;
+                highlightInput(inputElements[0]);
+            }
+        }
+
+        function focusByDenomination(denomValue) {
+            const inputId = `denom-${denomValue}`;
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.focus();
+                input.select();
+                const index = inputElements.findIndex(el => el.id === inputId);
+                if (index !== -1) currentInputIndex = index;
+                highlightInput(input);
+            }
+        }
+
+        function setupGlobalKeyboardShortcuts() {
+            document.addEventListener('keydown', function(event) {
+                const activeElement = document.activeElement;
+                const isInputFocused = activeElement && activeElement.classList.contains('bill-input');
+
+                if (isInputFocused) {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        focusFirstInput();
+                        showToast('Đã chuyển về ô đầu tiên (ESC)', 'info');
+                    }
+                    return;
+                }
+
+                if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                    event.preventDefault();
+                    calculateTotal(true);
+                    showToast('Đã tính toán (Ctrl+Enter)', 'success');
+                }
+
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    focusFirstInput();
+                    showToast('Đã chuyển về ô đầu tiên (ESC)', 'info');
+                }
+
+                if (event.key === 'F2') {
+                    event.preventDefault();
+                    resetForm();
+                }
+            });
+        }
+
+        function createDenominationTable() {
+            const grid = document.getElementById('denominations-grid');
+            grid.innerHTML = '';
+
+            denominations.forEach((denom) => {
+                const card = document.createElement('div');
+                card.className = 'denom-card fade-in';
+                card.innerHTML = `
+                    <div class="denom-card-header">
+                        <div class="denomination-icon" style="background-color: ${denom.color}">
+                            ${denom.short}
+                        </div>
+                        <div class="denomination-text">
+                            <div class="denomination-value" style="font-weight: 700; color: var(--text-primary); font-family: var(--font-family);">${denom.label}</div>
+                            <div class="denomination-label" style="font-size: 0.85rem; color: var(--text-secondary); font-family: var(--font-family);">${formatCurrency(denom.value)}</div>
+                        </div>
+                    </div>
+                    <div class="denom-card-body">
+                        <button type="button" class="stepper-btn" onclick="quickAdd(${denom.value}, -1)">−</button>
+                        <input
+                            type="text"
+                            class="bill-input"
+                            id="denom-${denom.value}"
+                            placeholder="0"
+                            oninput="handleInputChange(${denom.value})"
+                            onfocus="this.select(); focusByDenomination(${denom.value})"
+                            title="Nhập số tờ. Enter để chuyển ô"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                        >
+                        <button type="button" class="stepper-btn" onclick="quickAdd(${denom.value}, 1)">+</button>
+                    </div>
+                    <div class="denom-card-footer">
+                        <button type="button" class="quick-btn" onclick="quickAdd(${denom.value}, 5)">+5</button>
+                        <button type="button" class="quick-btn" onclick="quickAdd(${denom.value}, 10)">+10</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            setTimeout(() => { initializeEnterNavigation(); }, 100);
+        }
+
+        function handleInputChange(denomValue) {
+            const input = document.getElementById(`denom-${denomValue}`);
+            const validatedValue = validateNumberInput(input);
+            calculateSingleRow(denomValue, validatedValue);
+        }
+
+        function quickAdd(denomValue, amount) {
+            const input = document.getElementById(`denom-${denomValue}`);
+            let currentValue = parseInt(input.value) || 0;
+            let newValue = currentValue + amount;
+            if (newValue < 0) newValue = 0;
+            input.value = newValue;
+            calculateSingleRow(denomValue, newValue.toString());
+            focusByDenomination(denomValue);
+        }
+
+        function calculateSingleRow(denomValue, inputValue = null) {
+            const input = document.getElementById(`denom-${denomValue}`);
+            let quantity = 0;
+            if (inputValue !== null) {
+                quantity = parseInt(inputValue) || 0;
+            } else {
+                quantity = parseInt(validateNumberInput(input)) || 0;
+            }
+            input.value = quantity;
+
+            clearTimeout(window.calculateTotalTimeout);
+            window.calculateTotalTimeout = setTimeout(() => {
+                calculateTotal(false);
+            }, 100);
+        }
+
+        function calculateTotal(scrollToResult = false) {
+            let total = 0;
+            currentCalculations = [];
+
+            denominations.forEach(denom => {
+                const input = document.getElementById(`denom-${denom.value}`);
+                const quantity = parseInt(input.value) || 0;
+
+                if (quantity > 0) {
+                    const amount = quantity * denom.value;
+                    total += amount;
+                    currentCalculations.push({
+                        denomination: denom.value,
+                        label: denom.label,
+                        quantity: quantity,
+                        amount: amount
+                    });
+                }
+            });
+
+            displayResults(total);
+
+            if (scrollToResult) {
+                const resultHeader = document.getElementById('result-header');
+                if (resultHeader) {
+                    resultHeader.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+                }
+            }
+            return total;
+        }
+
+        function displayResults(total) {
+            const resultHeader = document.getElementById('result-header');
+            const totalAmount = document.getElementById('total-amount');
+            const revenueTotal = document.getElementById('revenue-total');
+            const differenceAmount = document.getElementById('difference-amount');
+            const statusText = document.getElementById('status-text');
+
+            totalAmount.textContent = formatCurrency(total);
+            const difference = total - selectedShiftRevenue;
+            revenueTotal.textContent = formatCurrency(selectedShiftRevenue);
+
+            if (difference === 0) {
+                statusText.textContent = "ĐẦY ĐỦ";
+                statusText.className = "stat-value positive";
+                differenceAmount.textContent = formatCurrency(difference);
+                differenceAmount.className = "stat-value positive";
+            } else if (difference > 0) {
+                statusText.textContent = "DƯ";
+                statusText.className = "stat-value positive";
+                differenceAmount.textContent = "+" + formatCurrency(difference);
+                differenceAmount.className = "stat-value positive";
+            } else {
+                statusText.textContent = "THIẾU";
+                statusText.className = "stat-value negative";
+                differenceAmount.textContent = "-" + formatCurrency(Math.abs(difference));
+                differenceAmount.className = "stat-value negative";
+            }
+
+            resultHeader.style.display = 'flex';
+        }
+
+        function resetForm() {
+            denominations.forEach(denom => {
+                const input = document.getElementById(`denom-${denom.value}`);
+                input.value = '';
+            });
+            document.getElementById('result-header').style.display = 'none';
+            showToast('Đã xóa tất cả số liệu!', 'success');
+            setTimeout(() => { focusFirstInput(); }, 300);
+        }
+
+        function saveCount() {
+            const selectedShift = document.getElementById('select-shift').value;
+            const total = calculateTotal(false);
+
+            if (total === 0) {
+                showToast('Chưa có số liệu để lưu!', 'error');
+                return;
+            }
+            if (!selectedShift) {
+                showToast('Vui lòng chọn ca trước khi lưu!', 'error');
+                return;
+            }
+
+            const countData = {
+                shift: selectedShift,
+                timestamp: new Date().toISOString(),
+                total: total,
+                revenue: selectedShiftRevenue,
+                difference: total - selectedShiftRevenue,
+                details: currentCalculations
+            };
+
+            let savedCounts = JSON.parse(localStorage.getItem('money_counts') || '[]');
+            savedCounts = savedCounts.filter(item => item.shift !== selectedShift);
+            savedCounts.push(countData);
+
+            localStorage.setItem('money_counts', JSON.stringify(savedCounts));
+            showToast(`Đã lưu kết quả cho ca ${getShiftDisplayName(selectedShift)}`, 'success');
+        }
+
+        async function copyToClipboard() {
+            const total = calculateTotal(false);
+            if (total === 0) {
+                showToast('Chưa có số liệu để sao chép!', 'error');
+                return;
+            }
+
+            const selectedShift = document.getElementById('select-shift').value;
+            const shiftName = selectedShift ? getShiftDisplayName(selectedShift) : 'Không xác định';
+            const difference = total - selectedShiftRevenue;
+
+            let text = `=== KẾT QUẢ ĐẾM TIỀN ===\n`;
+            text += `Ca: ${shiftName}\n`;
+            text += `Thời gian: ${new Date().toLocaleString('vi-VN')}\n\n`;
+
+            text += `CHI TIẾT MỆNH GIÁ:\n`;
+            currentCalculations.forEach(item => {
+                text += `${item.label.padEnd(15)} × ${item.quantity.toString().padStart(3)} tờ = ${formatCurrency(item.amount)}\n`;
+            });
+
+            text += `\nTỔNG ĐẾM ĐƯỢC: ${formatCurrency(total)}\n`;
+            text += `DOANH THU CA: ${formatCurrency(selectedShiftRevenue)}\n`;
+
+            if (difference > 0) {
+                text += `CHÊNH LỆCH: DƯ ${formatCurrency(difference)}\n`;
+            } else if (difference < 0) {
+                text += `CHÊNH LỆCH: THIẾU ${formatCurrency(Math.abs(difference))}\n`;
+            } else {
+                text += `CHÊNH LỆCH: ĐẦY ĐỦ\n`;
+            }
+
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Đã sao chép kết quả vào clipboard!', 'success');
+            } catch (err) {
+                showToast('Lỗi khi sao chép!', 'error');
+                console.error(err);
+            }
+        }
+
+        async function copyTotalOnly() {
+            const total = calculateTotal(false);
+            if (total === 0) {
+                showToast('Chưa có số liệu để sao chép!', 'error');
+                return;
+            }
+            try {
+                const formatted = formatCurrency(total);
+                await navigator.clipboard.writeText(formatted);
+                showToast(`Đã sao chép số tiền: ${formatted}!`, 'success');
+            } catch (err) {
+                showToast('Lỗi khi sao chép!', 'error');
+                console.error(err);
+            }
+        }
+
+        function getShiftDisplayName(shiftKey) {
+            if (/^\d{4}-\d{2}-\d{2}/.test(shiftKey)) {
+                const d = new Date(shiftKey);
+                const day = String(d.getDate()).padStart(2, '0');
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const year = d.getFullYear();
+                return `Ca ${day}-${month}-${year}`;
+            }
+            return shiftKey;
+        }
+
+        async function loadShiftsAndRevenue() {
+            const loader = document.getElementById('page-loader');
+            if (loader) loader.classList.remove('hidden');
+
+            try {
+                const response = await fetch('https://script.google.com/macros/s/AKfycbyRnnoEd2BnD7u1pXHER17Cv95BN9Z77yUeO6oR7CFRtbUqd-SiVJqBv5ENYyARwX77fw/exec');
+                const data = await response.json();
+
+                const shiftMap = new Map();
+                data.forEach(item => {
+                    if (item.ca && item.so_tien) {
+                        const amount = parseInt(item.so_tien) || 0;
+                        if (shiftMap.has(item.ca)) {
+                            shiftMap.set(item.ca, shiftMap.get(item.ca) + amount);
+                        } else {
+                            shiftMap.set(item.ca, amount);
+                        }
+                    }
+                });
+
+                const select = document.getElementById('select-shift');
+                const shifts = Array.from(shiftMap.entries()).sort((a, b) => b[0].localeCompare(a[0]));
+
+                shifts.forEach(([shiftKey, revenue]) => {
+                    const option = document.createElement('option');
+                    option.value = shiftKey;
+                    option.textContent = `${getShiftDisplayName(shiftKey)} (${formatCurrency(revenue)})`;
+                    option.dataset.revenue = revenue;
+                    select.appendChild(option);
+                });
+
+                select.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    selectedShiftRevenue = parseInt(selectedOption.dataset.revenue) || 0;
+                    loadSavedCount();
+                    if (currentCalculations.length > 0) {
+                        calculateTotal(false);
+                    }
+                });
+
+                if (shifts.length > 0) {
+                    select.value = shifts[0][0];
+                    selectedShiftRevenue = shifts[0][1];
+                    setTimeout(() => { loadSavedCount(); }, 500);
+                }
+
+            } catch (error) {
+                console.log('Không thể tải dữ liệu từ server:', error);
+                createSampleShifts();
+            } finally {
+                if (loader) loader.classList.add('hidden');
+            }
+        }
+
+        function createSampleShifts() {
+            const select = document.getElementById('select-shift');
+            const today = new Date();
+
+            for (let i = 0; i < 5; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const shiftKey = `${year}-${month}-${day}`;
+
+                const sampleRevenue = Math.floor(Math.random() * 50000000) + 10000000;
+
+                const option = document.createElement('option');
+                option.value = shiftKey;
+                option.textContent = `${getShiftDisplayName(shiftKey)} (${formatCurrency(sampleRevenue)})`;
+                option.dataset.revenue = sampleRevenue;
+                select.appendChild(option);
+            }
+
+            if (select.options.length > 1) {
+                select.selectedIndex = 1;
+                selectedShiftRevenue = parseInt(select.options[1].dataset.revenue) || 0;
+            }
+        }
+
+        function loadSavedCount() {
+            const selectedShift = document.getElementById('select-shift').value;
+            if (!selectedShift) return;
+
+            const savedCounts = JSON.parse(localStorage.getItem('money_counts') || '[]');
+            const savedData = savedCounts.find(item => item.shift === selectedShift);
+
+            if (savedData) {
+                savedData.details.forEach(item => {
+                    const input = document.getElementById(`denom-${item.denomination}`);
+                    if (input) {
+                        input.value = item.quantity;
+                        calculateSingleRow(item.denomination, item.quantity.toString());
+                    }
+                });
+                calculateTotal(false);
+                showToast('Đã tải số liệu đã lưu!', 'success');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('=== TRANG ĐẾM TIỀN ĐANG KHỞI ĐỘNG ===');
+            createDenominationTable();
+            loadShiftsAndRevenue();
+            setupGlobalKeyboardShortcuts();
+
+            setTimeout(() => { focusFirstInput(); }, 800);
+        });
+    
+// Hỗ trợ 3D Touch Quick Action: điều hướng về index.html để thêm điểm gas
+
+// Hỗ trợ 3D Touch Quick Action: điều hướng về clipboard.html
+window.quickActionClipboard = function() {
+  window.location.href = 'clipboard.html';
+};
+
+window.quickActionAddPoint = function() {
+  window.location.href = 'index.html?action=add_point';
+};
+
+
+
+/* ========== UNIFIED NAVIGATION & SIDEBAR JS ========== */
+const NAV_ICONS = {
+  sun: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 15zm-8-5a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5A.75.75 0 012 10zm13 0a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5A.75.75 0 0115 10zM4.343 4.343a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061L4.343 5.404a.75.75 0 010-1.06zm9.193 9.192a.75.75 0 011.06 0l1.061 1.061a.75.75 0 11-1.06 1.06l-1.061-1.06a.75.75 0 010-1.061zm0-9.192a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.062-1.06l1.061-1.061a.75.75 0 011.061 0zm-9.193 9.192a.75.75 0 010 1.061l-1.06 1.06a.75.75 0 11-1.062-1.06l1.061-1.061a.75.75 0 011.061 0zM10 6.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" /></svg>',
+  moon: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>',
+  cog: '<svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg>'
+};
+
+function vibrateShort() {
+  if (navigator.vibrate) {
+    try { navigator.vibrate(10); } catch(e) {}
+  }
+}
+
+function openSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (!sidebar || !overlay) return;
+  if (window.sidebarSwipeCancelAnim) window.sidebarSwipeCancelAnim();
+  sidebar.style.left = '';
+  sidebar.style.transition = '';
+  overlay.style.opacity = '';
+  overlay.style.transition = '';
+  overlay.style.display = '';
+  if (!sidebar.classList.contains('open')) {
+    vibrateShort();
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+    document.body.classList.add('no-scroll');
+  }
+}
+
+function closeSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (!sidebar || !overlay) return;
+  if (window.sidebarSwipeCancelAnim) window.sidebarSwipeCancelAnim();
+  sidebar.style.left = '';
+  sidebar.style.transition = '';
+  overlay.style.opacity = '';
+  overlay.style.transition = '';
+  overlay.style.display = '';
+  sidebar.classList.remove('open');
+  overlay.classList.remove('active');
+  if (!document.querySelector('.modal[style*="display: flex"]')) {
+    document.body.classList.remove('no-scroll');
+  }
+}
+
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  if (sidebar && sidebar.classList.contains('open')) {
+    vibrateShort();
+    closeSidebar();
+  } else {
+    openSidebar();
+  }
+}
+
+function updateThemeToggle() {
+  const themeIcon = document.getElementById('theme-icon');
+  const themeText = document.getElementById('theme-text');
+  if (!themeIcon || !themeText) return;
+
+  const savedTheme = localStorage.getItem('gas_theme');
+  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = savedTheme === 'dark' || (savedTheme !== 'light' && systemPrefersDark);
+
+  const btn = document.getElementById('theme-toggle');
+
+  if (!savedTheme) {
+    themeIcon.innerHTML = NAV_ICONS.cog;
+    themeText.textContent = 'Tự động (' + (isDark ? 'tối' : 'sáng') + ')';
+    if (btn) btn.setAttribute('aria-label', 'Đang dùng chế độ theo thiết bị');
+  } else if (isDark) {
+    themeIcon.innerHTML = NAV_ICONS.sun;
+    themeText.textContent = 'Chế độ sáng';
+    if (btn) btn.setAttribute('aria-label', 'Chuyển sang chế độ sáng');
+  } else {
+    themeIcon.innerHTML = NAV_ICONS.moon;
+    themeText.textContent = 'Chế độ tối';
+    if (btn) btn.setAttribute('aria-label', 'Chuyển sang chế độ tối');
+  }
+}
+
+function applySavedTheme() {
+  const savedTheme = localStorage.getItem('gas_theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  updateThemeToggle();
+}
+
+function toggleTheme() {
+  vibrateShort();
+  const savedTheme = localStorage.getItem('gas_theme');
+  const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  let nextTheme;
+  if (!savedTheme) nextTheme = 'light';
+  else if (savedTheme === 'light') nextTheme = 'dark';
+  else nextTheme = null;
+
+  if (nextTheme) {
+    localStorage.setItem('gas_theme', nextTheme);
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    if (typeof showToast === 'function') {
+      showToast(nextTheme === 'dark' ? 'Đã chuyển sang chế độ tối' : 'Đã chuyển sang chế độ sáng', 'success');
+    }
+  } else {
+    localStorage.removeItem('gas_theme');
+    document.documentElement.removeAttribute('data-theme');
+    if (typeof showToast === 'function') {
+      showToast('Đã bật chế độ tự động theo thiết bị (' + (systemPrefersDark ? 'tối' : 'sáng') + ')', 'info');
+    }
+  }
+  updateThemeToggle();
+}
+
+function setupSidebarSwipe() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  if (!sidebar || !overlay) return;
+
+  const EDGE_THRESHOLD = 35;
+  let startX = 0;
+  let startY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let startTime = 0;
+  let isSwiping = false;
+  let isClosing = false;
+  let isDetermined = false;
+  let animTimeout = null;
+
+  window.sidebarSwipeCancelAnim = function() {
+    if (animTimeout) {
+      clearTimeout(animTimeout);
+      animTimeout = null;
+    }
+  };
+
+  function getSidebarWidth() {
+    return sidebar.offsetWidth || 310;
+  }
+
+  function handleTouchStart(e) {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const target = touch.target;
+    if (target && target.closest && target.closest('input, textarea, select')) return;
+
+    startX = touch.clientX;
+    startY = touch.clientY;
+    currentX = startX;
+    currentY = startY;
+    startTime = Date.now();
+    isDetermined = false;
+    isSwiping = false;
+
+    const isOpen = sidebar.classList.contains('open');
+    if (isOpen) {
+      isClosing = true;
+    } else {
+      if (startX <= EDGE_THRESHOLD) {
+        isClosing = false;
+      } else {
+        return;
+      }
+    }
+
+    if (animTimeout) {
+      clearTimeout(animTimeout);
+      animTimeout = null;
+    }
+  }
+
+  function handleTouchMove(e) {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    currentX = touch.clientX;
+    currentY = touch.clientY;
+    const deltaX = currentX - startX;
+    const deltaY = currentY - startY;
+
+    if (!isDetermined) {
+      const absX = Math.abs(deltaX);
+      const absY = Math.abs(deltaY);
+      if (absX < 8 && absY < 8) return;
+      isDetermined = true;
+
+      if (!isClosing) {
+        if (deltaX > 0 && absX > absY * 1.2) {
+          isSwiping = true;
+        } else {
+          isSwiping = false;
+          return;
+        }
+      } else {
+        if (deltaX < 0 && absX > absY * 1.2) {
+          isSwiping = true;
+        } else {
+          isSwiping = false;
+          return;
+        }
+      }
+    }
+
+    if (!isSwiping) return;
+    if (e.cancelable) e.preventDefault();
+
+    const sidebarW = getSidebarWidth();
+    sidebar.classList.add('swiping');
+
+    let currentPos;
+    if (!isClosing) {
+      currentPos = Math.min(0, -sidebarW + deltaX);
+      const ratio = Math.max(0, Math.min(1, (sidebarW + currentPos) / sidebarW));
+      overlay.style.display = 'block';
+      overlay.style.opacity = (ratio * 1).toFixed(3);
+    } else {
+      currentPos = Math.min(0, deltaX);
+      const ratio = Math.max(0, Math.min(1, (sidebarW + currentPos) / sidebarW));
+      overlay.style.opacity = (ratio * 1).toFixed(3);
+    }
+    sidebar.style.left = currentPos + 'px';
+  }
+
+  function handleTouchEnd() {
+    if (!isSwiping) return;
+    isSwiping = false;
+
+    const sidebarW = getSidebarWidth();
+    const deltaX = currentX - startX;
+    const duration = Date.now() - startTime;
+    const velocity = deltaX / duration;
+
+    sidebar.classList.remove('swiping');
+
+    if (!isClosing) {
+      if (deltaX > sidebarW * 0.35 || velocity > 0.4) {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = '0px';
+        overlay.style.opacity = '1';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.add('open');
+          overlay.classList.add('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+          document.body.classList.add('no-scroll');
+        }, 200);
+      } else {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = (-sidebarW) + 'px';
+        overlay.style.opacity = '0';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.remove('open');
+          overlay.classList.remove('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+          overlay.style.display = '';
+        }, 200);
+      }
+    } else {
+      if (deltaX < -sidebarW * 0.3 || velocity < -0.4) {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = (-sidebarW) + 'px';
+        overlay.style.opacity = '0';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.remove('open');
+          overlay.classList.remove('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+          overlay.style.display = '';
+          document.body.classList.remove('no-scroll');
+        }, 200);
+      } else {
+        sidebar.style.transition = 'left 0.2s cubic-bezier(0.25, 1, 0.5, 1)';
+        overlay.style.transition = 'opacity 0.2s ease';
+        sidebar.style.left = '0px';
+        overlay.style.opacity = '1';
+        animTimeout = setTimeout(() => {
+          sidebar.classList.add('open');
+          overlay.classList.add('active');
+          sidebar.style.left = '';
+          sidebar.style.transition = '';
+          overlay.style.opacity = '';
+          overlay.style.transition = '';
+        }, 200);
+      }
+    }
+  }
+
+  document.addEventListener('touchstart', handleTouchStart, { passive: true });
+  document.addEventListener('touchmove', handleTouchMove, { passive: false });
+  document.addEventListener('touchend', handleTouchEnd, { passive: true });
+  document.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const menuBtn = document.getElementById('menu-toggle');
+  if (menuBtn) {
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSidebar();
+    });
+  }
+
+  const closeBtn = document.getElementById('close-sidebar');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeSidebar();
+    });
+  }
+
+  const overlay = document.getElementById('sidebar-overlay');
+  if (overlay) {
+    overlay.addEventListener('click', () => {
+      closeSidebar();
+    });
+  }
+
+  applySavedTheme();
+  setupSidebarSwipe();
+});
+
+</script>
+</body>
+</html>
