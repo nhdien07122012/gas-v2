@@ -47,6 +47,9 @@ jobs:
       - name: Sync Web Assets to Native iOS Project on macOS
         run: |
           npx cap sync ios
+          sed -i '' 's/\.iOS(\.v18)/.iOS(.v15)/g' ios/App/CapApp-SPM/Package.swift
+          sed -i '' 's/\.iOS(\.v26)/.iOS(.v15)/g' ios/App/CapApp-SPM/Package.swift
+          cat ios/App/CapApp-SPM/Package.swift
 
       - name: Apply Custom Native iOS Files (AppIcon, Info.plist, SceneDelegate, Sources, GasWidget)
         run: |
@@ -85,9 +88,9 @@ jobs:
               grep -E "error:|FAILED" xcodebuild.log | head -n 40
               echo "=== XCODEBUILD LOG TAIL ==="
               tail -n 60 xcodebuild.log
-              FIRST_ERR=$(grep -E "error:|xcodebuild: error:" xcodebuild.log | head -n 1 | tr '\r' ' ')
+              FIRST_ERR=$(grep -A 5 -E "error:|xcodebuild: error:" xcodebuild.log | head -n 6 | tr '\r\n' ' ')
               if [ -z "$FIRST_ERR" ]; then
-                FIRST_ERR=$(tail -n 5 xcodebuild.log | tr '\n' ' ')
+                FIRST_ERR=$(tail -n 6 xcodebuild.log | tr '\r\n' ' ')
               fi
               echo "::error::xcodebuild failed: $FIRST_ERR"
               exit 1

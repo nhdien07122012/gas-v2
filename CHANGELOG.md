@@ -6,9 +6,24 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 4 (v2.0 / UI v5.8) - Sửa lỗi SPM `CapApp-SPM/Package.swift` (`.v18` trên `swift-tools-version: 5.9`)](#build-4-v20--ui-v58---2026-12-06)
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 4 (v2.0 / UI v5.8)] - 2026-12-06
+- **Commit SHA**: `main` (hotfix SPM sau Run #4 `362859d`)
+- **Mục tiêu**: Khắc phục lỗi `xcodebuild: error: Could not resolve package dependencies:` phát sinh do `npx cap sync ios` sinh `platforms: [.iOS(.v18)]` vào `Package.swift` dùng `swift-tools-version: 5.9`.
+- **Chi tiết kỹ thuật**:
+  - `.github/workflows/build-ipa.yml`: Vá `ios/App/CapApp-SPM/Package.swift` (`.iOS(.v18)` / `.iOS(.v26)` ➔ `.iOS(.v15)`) ngay sau bước `npx cap sync ios` và mở rộng ngữ cảnh `::error::` lên 6 dòng.
+  - `ios/App/CapApp-SPM/Package.swift`: Cập nhật `platforms: [.iOS(.v15)]` đồng bộ cục bộ (giữ nguyên `IPHONEOS_DEPLOYMENT_TARGET = 18.0` ở `project.pbxproj` cho App và GasWidgetExtension).
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `4`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 
