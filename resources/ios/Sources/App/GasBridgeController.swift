@@ -228,6 +228,20 @@ final class GasBridgeController: NSObject, ObservableObject {
         webView.evaluateJavaScript("if (typeof syncWidgetData === 'function') { syncWidgetData(); }", completionHandler: nil)
     }
 
+    func dismissKeyboardForTabSwitch() {
+        hostWindow?.endEditing(true)
+        let activePage = currentVisiblePage
+        for (page, vc) in bridgeControllers where page != activePage {
+            vc.view.endEditing(true)
+            if let webView = vc.webView, webView.url != nil {
+                webView.evaluateJavaScript(
+                    "if (document.activeElement && typeof document.activeElement.blur === 'function') { document.activeElement.blur(); }",
+                    completionHandler: nil
+                )
+            }
+        }
+    }
+
     func sanitizeInteractionState() {
         for vc in bridgeControllers.values {
             guard let webView = vc.webView else { continue }

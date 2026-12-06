@@ -6,6 +6,7 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 9 (v2.0 / UI v5.8) - Tự động ẩn bàn phím/blur tab cũ khi chuyển tab (chống rò rỉ gợi ý `<datalist>`)](#build-9-v20--ui-v58---2026-12-07)
 - [Build 8 (v2.0 / UI v5.8) - Đồng bộ tức thời lịch sử Clipboard khi tạo Báo cáo giữa các tab](#build-8-v20--ui-v58---2026-12-07)
 - [Build 7 (v2.0 / UI v5.8) - Sửa lỗi Widget không hiển thị số tiền chi tiêu (`gasWidgetBridge` & `GasWidget`)](#build-7-v20--ui-v58---2026-12-07)
 - [Build 6 (v2.0 / UI v5.8) - Sửa triệt để lỗi đơ cảm ứng & lỗi nội dung bị đè sau Toolbar](#build-6-v20--ui-v58---2026-12-06)
@@ -14,6 +15,20 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 9 (v2.0 / UI v5.8)] - 2026-12-07
+- **Commit SHA**: `main` (hotfix gợi ý bàn phím khi chuyển tab sau commit `1a46ec1`)
+- **Mục tiêu**: Ngăn danh sách gợi ý `<datalist>` điểm gas từ tab **Điểm gas** hiển thị lên thanh gợi ý bàn phím số khi chuyển sang tab **Đếm tiền**.
+- **Chi tiết kỹ thuật**:
+  - `GasBridgeController.swift` & `GasRootView.swift`: Thêm `dismissKeyboardForTabSwitch()` kích hoạt qua `.onChange(of: store.selectedTab)` và `.onChange(of: store.utilityPath)`, đóng phiên bàn phím hệ thống (`hostWindow?.endEditing(true)`) và tự `blur()` phần tử đang focus ở các WebView nền mà không ảnh hưởng đến dữ liệu đang nhập.
+  - `diemtien.html`: Tắt `autocomplete`, `autocorrect`, `autocapitalize`, `spellcheck` trên ô nhập số lượng tờ tiền `.bill-input`.
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `9`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 

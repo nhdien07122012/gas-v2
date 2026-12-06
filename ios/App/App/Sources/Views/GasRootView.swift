@@ -12,6 +12,12 @@ struct GasRootView: View {
                     }
                 }
             }
+            .onChange(of: store.selectedTab) { _, _ in
+                store.dismissKeyboardForTabSwitch()
+            }
+            .onChange(of: store.utilityPath) { _, _ in
+                store.dismissKeyboardForTabSwitch()
+            }
 
             if let toast = store.toastMessage {
                 HStack(spacing: 8) {
