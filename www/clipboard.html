@@ -1141,6 +1141,7 @@
     }
   })();
 </script>
+<link rel="stylesheet" href="assets/ios26-liquid-glass-shell.css">
 </head>
 <body>
     <!-- Sidebar Overlay -->
@@ -1641,7 +1642,7 @@
               <div class="card-meta">
                 <div class="badge-time-group">
                   <span class="badge ${getBadgeClass(item.type)}">${item.type}</span>
-                  <span class="time-text">🕒 ${timeStr}</span>
+                  <span class="time-text"><svg class="hero-icon hero-icon-sm" style="width:13px;height:13px;vertical-align:-2px;margin-right:3px;" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" /></svg>${timeStr}</span>
                 </div>
                 <div class="card-actions">
                   <button class="btn-icon btn-primary" onclick="copyItemContent(this, '${item.timestamp}')">
@@ -1826,7 +1827,7 @@
       if (allReports.length > 0 && allExports.length > 0) {
         const optLatest = document.createElement('option');
         optLatest.value = '__latest_pair__';
-        optLatest.textContent = '🌟 Ghép Báo cáo & Data mới nhất (Bất kể ca)';
+        optLatest.textContent = 'Ghép Báo cáo & Data mới nhất (Bất kể ca)';
         select.appendChild(optLatest);
       }
 
@@ -1911,7 +1912,7 @@
       } else {
         reportCardHtml = `
           <div class="status-card missing">
-            <div class="status-card-title">⚠ Chưa có Báo cáo</div>
+            <div class="status-card-title">Chưa có Báo cáo</div>
             <div class="status-card-desc">Chưa tìm thấy báo cáo của ca này</div>
           </div>
         `;
@@ -1932,7 +1933,7 @@
       } else {
         exportCardHtml = `
           <div class="status-card missing">
-            <div class="status-card-title">⚠ Chưa có Xuất data</div>
+            <div class="status-card-title">Chưa có Xuất data</div>
             <div class="status-card-desc">Chưa tìm thấy data của ca này</div>
           </div>
         `;
@@ -1966,10 +1967,10 @@
           Nối &amp; Sao chép ngay
         `;
       } else if (latestReport) {
-        previewBox.textContent = `${latestReport.content.trim()}\n\n[⚠ Chưa có dữ liệu Xuất data của ca để nối]`;
+        previewBox.textContent = `${latestReport.content.trim()}\n\n[Chưa có dữ liệu Xuất data của ca để nối]`;
         submitBtn.disabled = true;
       } else if (latestExport) {
-        previewBox.textContent = `[⚠ Chưa có dữ liệu Báo cáo cuối ca để nối]\n\n${latestExport.content.trim()}`;
+        previewBox.textContent = `[Chưa có dữ liệu Báo cáo cuối ca để nối]\n\n${latestExport.content.trim()}`;
         submitBtn.disabled = true;
       } else {
         previewBox.textContent = 'Không có dữ liệu trong ca được chọn.';

@@ -6,7 +6,32 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 2 (v2.0 / UI v5.8)] - 2026-12-06
+- **Commit SHA**: `main` (xem lịch sử `git log -n 1` sau commit này)
+- **Mục tiêu**:
+  1. Thiết kế lại toàn bộ giao diện ứng dụng iOS theo chuẩn **Liquid Glass Native SwiftUI iOS 26+** mà vẫn giữ nguyên 100% logic nghiệp vụ, dữ liệu, cầu nối Widget (`gasWidgetBridge`), GPS (`gasLocationBridge`), Deep Link (`gasmanagerv2://`) và Quick Actions từ bản Build 1.
+  2. Chuẩn hóa bộ App Icon 3 biến thể (`Light` RGB / `Dark` RGBA / `Tinted` RGBA), nâng nền tảng build lên iOS 18.0 / Swift 5.10 / Xcode 26 SDK trên CI `macos-15`, và loại bỏ 100% emoji khỏi giao diện.
+- **Chi tiết kỹ thuật**:
+  - **Tầng Native SwiftUI Liquid Glass (`resources/ios/Sources/`)**:
+    - `Theme/LiquidGlassStyle.swift`: Tầng helper chuẩn Apple iOS 26+ (`LiquidGlassGroup` dùng `GlassEffectContainer`, `liquidGlassSurface`, `liquidGlassCapsule`, `liquidGlassCircle`, `liquidGlassButton` với `#if compiler(>=6.2)` + `if #available(iOS 26.0, *)` và fallback `.ultraThinMaterial` cho iOS 18–25).
+    - `App/GasAppTab.swift` & `App/GasBridgeController.swift`: Kiến trúc 5 tab native (`Điểm gas`, `Đếm tiền`, `Vị trí`, `Clipboard`, `Tiện ích`) bọc một `CAPBridgeViewController` duy nhất, giữ nguyên `localStorage`, session, KVO đồng bộ URL không ghi đè `navigationDelegate`, và inject CSS insets + đồng bộ theme Tự động / Sáng / Tối.
+    - `Views/GasRootView.swift` & `Views/UtilitiesHubView.swift` & `Views/GasWebSlotView.swift`: Dùng native `TabView(selection:)` + `Tab(...)`, `NavigationStack` + `.toolbar` (`.topBarLeading`, `Menu` ở `.topBarTrailing`, `.confirmationAction`), Hub Tiện ích native chứa Công & lương (`tinhluong.html`), Gas còn lại (`tinhgascon.html`), Dự đoán (`dudoandiemgas.html`) và các lối tắt ca nhanh, 100% SF Symbols, không lồng kính trong kính.
+    - `SceneDelegate.swift`: Khởi chạy `UIHostingController(rootView: GasRootView(...))`, bổ sung `gasShellBridge`, đồng bộ Deep Links & 3D Touch Quick Actions với tab native.
+  - **Giao diện Web trong vỏ iOS & Dọn Emoji**:
+    - Tạo `assets/ios26-liquid-glass-shell.css` (scope `html.ios-native-shell` để giữ nguyên bản web độc lập), ẩn thanh header/sidebar cũ trên iOS, cho phép nội dung trượt qua sau thanh kính nổi trên/dưới, thẻ phẳng chống lồng kính.
+    - Nhúng stylesheet vào cả 7 trang HTML (`index.html`, `diemtien.html`, `vitri.html`, `tinhluong.html`, `tinhgascon.html`, `dudoandiemgas.html`, `clipboard.html`), thay toàn bộ emoji bằng vector SVG sạch sẽ, nâng `<span class="version-tag">v5.8</span>`.
+  - **App Icon & Cấu hình Build**:
+    - Thiết kế mới `AppIcon-Light.png` (RGB không alpha), `AppIcon-Dark.png` (RGBA nền trong suốt), `AppIcon-Tinted.png` (RGBA đơn sắc luminosity mask nền trong suốt) cùng `Contents.json`.
+    - Cập nhật `project.pbxproj` (`IPHONEOS_DEPLOYMENT_TARGET = 18.0`, `SWIFT_VERSION = 5.10`, `CURRENT_PROJECT_VERSION = 2`) và `.github/workflows/build-ipa.yml` chọn Xcode 26 SDK mới nhất trên `macos-15`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 

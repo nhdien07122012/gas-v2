@@ -19,7 +19,12 @@ jobs:
 
       - name: Verify Environment
         run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$XCODE_APP" ]; then
+            sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          fi
           xcodebuild -version
+          xcrun --show-sdk-version --sdk iphoneos
           node -v
           npm -v
 
@@ -43,12 +48,15 @@ jobs:
         run: |
           npx cap sync ios
 
-      - name: Apply Custom Native iOS Files (AppIcon, Info.plist, SceneDelegate, GasWidget)
+      - name: Apply Custom Native iOS Files (AppIcon, Info.plist, SceneDelegate, Sources, GasWidget)
         run: |
           mkdir -p ios/App/App/Assets.xcassets/AppIcon.appiconset
+          rm -rf ios/App/App/Assets.xcassets/AppIcon.appiconset/*
           cp -r resources/ios/AppIcon/* ios/App/App/Assets.xcassets/AppIcon.appiconset/
           cp resources/ios/Info.plist ios/App/App/Info.plist
           cp resources/ios/SceneDelegate.swift ios/App/App/SceneDelegate.swift
+          rm -rf ios/App/App/Sources
+          cp -r resources/ios/Sources ios/App/App/Sources
           cp resources/ios/project.pbxproj ios/App/App.xcodeproj/project.pbxproj
           cp resources/ios/App.entitlements ios/App/App/App.entitlements
           mkdir -p ios/App/GasWidget

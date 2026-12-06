@@ -1,0 +1,176 @@
+/* ============================================================================
+   Gas Manager V2 - iOS 26+ Native SwiftUI Liquid Glass Shell Stylesheet
+   Scope: Only active inside the iOS Native Shell (`html.ios-native-shell`).
+   Standalone web browser behavior remains 100% untouched.
+   ============================================================================ */
+
+html.ios-native-shell {
+  --ios-top-inset: 102px;
+  --ios-bottom-inset: 92px;
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
+}
+
+/* Hide legacy web chrome replaced by Native TabView + NavigationStack .toolbar */
+html.ios-native-shell .app-header,
+html.ios-native-shell header.app-header,
+html.ios-native-shell .sidebar,
+html.ios-native-shell #sidebar,
+html.ios-native-shell #sidebar-overlay,
+html.ios-native-shell #scrollTopBtn {
+  display: none !important;
+}
+
+/* Edge-to-edge scrolling canvas that flows beneath native Liquid Glass bars */
+html.ios-native-shell body {
+  background-color: #f2f2f7 !important;
+  padding-top: calc(var(--ios-top-inset, 102px) + 10px) !important;
+  padding-bottom: calc(var(--ios-bottom-inset, 92px) + 28px) !important;
+  padding-left: calc(14px + env(safe-area-inset-left, 0px)) !important;
+  padding-right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+  font-family: var(--font-family) !important;
+  min-height: 100vh;
+}
+
+@media (prefers-color-scheme: dark) {
+  html.ios-native-shell:not([data-theme="light"]) body {
+    background-color: #000000 !important;
+  }
+}
+
+html.ios-native-shell[data-theme="dark"] body {
+  background-color: #000000 !important;
+}
+
+html.ios-native-shell[data-theme="light"] body {
+  background-color: #f2f2f7 !important;
+}
+
+/* No nested glass inside scrollable content: crisp flat semi-translucent cards */
+html.ios-native-shell .card,
+html.ios-native-shell .main-card,
+html.ios-native-shell .container > .card,
+html.ios-native-shell .stats-card,
+html.ios-native-shell .stat-card,
+html.ios-native-shell .denom-card,
+html.ios-native-shell .shift-selection-card,
+html.ios-native-shell .clipboard-card,
+html.ios-native-shell .vitri-card,
+html.ios-native-shell .location-card,
+html.ios-native-shell .salary-summary-card,
+html.ios-native-shell .result-card,
+html.ios-native-shell .prediction-card,
+html.ios-native-shell .summary-card,
+html.ios-native-shell .info-card,
+html.ios-native-shell .shift-info {
+  border-radius: 14px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+html.ios-native-shell[data-theme="light"] .card,
+html.ios-native-shell[data-theme="light"] .main-card,
+html.ios-native-shell[data-theme="light"] .stat-card,
+html.ios-native-shell[data-theme="light"] .denom-card,
+html.ios-native-shell[data-theme="light"] .shift-selection-card,
+html.ios-native-shell[data-theme="light"] .clipboard-card,
+html.ios-native-shell[data-theme="light"] .vitri-card,
+html.ios-native-shell[data-theme="light"] .location-card,
+html.ios-native-shell[data-theme="light"] .salary-summary-card,
+html.ios-native-shell[data-theme="light"] .result-card,
+html.ios-native-shell[data-theme="light"] .prediction-card,
+html.ios-native-shell[data-theme="light"] .summary-card,
+html.ios-native-shell[data-theme="light"] .info-card,
+html.ios-native-shell[data-theme="light"] .shift-info {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+}
+
+@media (prefers-color-scheme: light) {
+  html.ios-native-shell:not([data-theme="dark"]) .card,
+  html.ios-native-shell:not([data-theme="dark"]) .main-card,
+  html.ios-native-shell:not([data-theme="dark"]) .stat-card,
+  html.ios-native-shell:not([data-theme="dark"]) .denom-card,
+  html.ios-native-shell:not([data-theme="dark"]) .shift-selection-card,
+  html.ios-native-shell:not([data-theme="dark"]) .clipboard-card,
+  html.ios-native-shell:not([data-theme="dark"]) .vitri-card,
+  html.ios-native-shell:not([data-theme="dark"]) .location-card,
+  html.ios-native-shell:not([data-theme="dark"]) .salary-summary-card,
+  html.ios-native-shell:not([data-theme="dark"]) .result-card,
+  html.ios-native-shell:not([data-theme="dark"]) .prediction-card,
+  html.ios-native-shell:not([data-theme="dark"]) .summary-card,
+  html.ios-native-shell:not([data-theme="dark"]) .info-card,
+  html.ios-native-shell:not([data-theme="dark"]) .shift-info {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  }
+}
+
+html.ios-native-shell[data-theme="dark"] .card,
+html.ios-native-shell[data-theme="dark"] .main-card,
+html.ios-native-shell[data-theme="dark"] .stat-card,
+html.ios-native-shell[data-theme="dark"] .denom-card,
+html.ios-native-shell[data-theme="dark"] .shift-selection-card,
+html.ios-native-shell[data-theme="dark"] .clipboard-card,
+html.ios-native-shell[data-theme="dark"] .vitri-card,
+html.ios-native-shell[data-theme="dark"] .location-card,
+html.ios-native-shell[data-theme="dark"] .salary-summary-card,
+html.ios-native-shell[data-theme="dark"] .result-card,
+html.ios-native-shell[data-theme="dark"] .prediction-card,
+html.ios-native-shell[data-theme="dark"] .summary-card,
+html.ios-native-shell[data-theme="dark"] .info-card,
+html.ios-native-shell[data-theme="dark"] .shift-info {
+  background-color: rgba(28, 28, 32, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  html.ios-native-shell:not([data-theme="light"]) .card,
+  html.ios-native-shell:not([data-theme="light"]) .main-card,
+  html.ios-native-shell:not([data-theme="light"]) .stat-card,
+  html.ios-native-shell:not([data-theme="light"]) .denom-card,
+  html.ios-native-shell:not([data-theme="light"]) .shift-selection-card,
+  html.ios-native-shell:not([data-theme="light"]) .clipboard-card,
+  html.ios-native-shell:not([data-theme="light"]) .vitri-card,
+  html.ios-native-shell:not([data-theme="light"]) .location-card,
+  html.ios-native-shell:not([data-theme="light"]) .salary-summary-card,
+  html.ios-native-shell:not([data-theme="light"]) .result-card,
+  html.ios-native-shell:not([data-theme="light"]) .prediction-card,
+  html.ios-native-shell:not([data-theme="light"]) .summary-card,
+  html.ios-native-shell:not([data-theme="light"]) .info-card,
+  html.ios-native-shell:not([data-theme="light"]) .shift-info {
+    background-color: rgba(28, 28, 32, 0.92) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+}
+
+/* Position Queue FAB, Toast, Pull-to-refresh, and Modals clear of native top/bottom bars */
+html.ios-native-shell #queueBtn {
+  bottom: calc(var(--ios-bottom-inset, 92px) + 14px) !important;
+  right: 20px !important;
+}
+
+html.ios-native-shell .toast {
+  top: calc(var(--ios-top-inset, 102px) + 8px) !important;
+}
+
+html.ios-native-shell .pull-refresh-indicator {
+  top: calc(var(--ios-top-inset, 102px) + 4px) !important;
+}
+
+html.ios-native-shell .modal {
+  padding-top: calc(var(--ios-top-inset, 102px) + 8px) !important;
+  padding-bottom: calc(var(--ios-bottom-inset, 92px) + 12px) !important;
+}
+
+html.ios-native-shell .modal-content {
+  max-height: calc(100vh - var(--ios-top-inset, 102px) - var(--ios-bottom-inset, 92px) - 24px) !important;
+  border-radius: 18px !important;
+}
+
+/* Clean rounded form inputs */
+html.ios-native-shell input,
+html.ios-native-shell select,
+html.ios-native-shell textarea {
+  border-radius: 12px !important;
+}

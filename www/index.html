@@ -1377,22 +1377,22 @@
   }
 
   /* ========================================================================
-     FLOATING ACTION BUTTONS — 2 nút nổi góc màn hình
+     FLOATING ACTION BUTTONS — 2 nut noi goc man hinh
      ========================================================================
 
-     📌 NÚT (+) THÊM ĐIỂM GAS — góc DƯỚI-TRÁI
-        - Dời lên/xuống  → thay đổi "bottom" trong #scrollTopBtn  (vd: 32px → 50px = lên cao hơn)
-        - Dời trái/phải  → thay đổi "left"   trong #scrollTopBtn  (vd: 24px → 40px = sang phải hơn)
-        - Kích thước     → thay đổi "width" & "height" trong #scrollTopBtn  (hiện: 60px)
+     NUT (+) THEM DIEM GAS — goc DUOI-TRAI
+        - Doi len/xuong  -> thay doi "bottom" trong #scrollTopBtn  (vd: 32px -> 50px = len cao hon)
+        - Doi trai/phai  -> thay doi "left"   trong #scrollTopBtn  (vd: 24px -> 40px = sang phai hon)
+        - Kich thuoc     -> thay doi "width" & "height" trong #scrollTopBtn  (hien: 60px)
 
-     📌 NÚT HÀNG ĐỢI (⏱) — góc DƯỚI-PHẢI
-        ẨN mặc định, chỉ TỰ ĐỘNG HIỆN khi có 1 trong 3 tình huống sau:
-          1. Có điểm gas đang chờ gửi lên server  → class "has-items"
-          2. Mất kết nối mạng                      → class "offline"
-          3. Đang trong quá trình đồng bộ          → class "syncing"
-        - Dời lên/xuống  → thay đổi "bottom" trong #queueBtn  (vd: 32px → 50px = lên cao hơn)
-        - Dời trái/phải  → thay đổi "right"  trong #queueBtn  (vd: 24px → 40px = vào trong hơn)
-        - Kích thước     → thay đổi "width" & "height" trong #queueBtn  (hiện: 60px)
+     NUT HANG DOI — goc DUOI-PHAI
+        AN mac dinh, chi TU DONG HIEN khi co 1 trong 3 tinh huong sau:
+          1. Co diem gas dang cho gui len server  -> class "has-items"
+          2. Mat ket noi mang                      -> class "offline"
+          3. Dang trong qua trinh dong bo          -> class "syncing"
+        - Doi len/xuong  -> thay doi "bottom" trong #queueBtn  (vd: 32px -> 50px = len cao hon)
+        - Doi trai/phai  -> thay doi "right"  trong #queueBtn  (vd: 24px -> 40px = vao trong hon)
+        - Kich thuoc     -> thay doi "width" & "height" trong #queueBtn  (hien: 60px)
      ======================================================================== */
 
   /* --- NÚT (+) THÊM ĐIỂM GAS ---------------------------------------------- */
@@ -1424,7 +1424,7 @@
   }
   #scrollTopBtn:active { transform: scale(0.92); }
 
-  /* --- NÚT HÀNG ĐỢI (⏱) --------------------------------------------------- */
+  /* --- NÚT HÀNG ĐỢI ------------------------------------------------------- */
   #queueBtn {
     position: fixed;
     bottom: calc(14px + env(safe-area-inset-bottom, 0px)); /* ← CHỈNH VỊ TRÍ DỌC Ở ĐÂY */
@@ -2108,6 +2108,7 @@
     .status-badge { border: 1px solid #ccc !important; color: black !important; background: white !important; }
   }
 </style>
+<link rel="stylesheet" href="assets/ios26-liquid-glass-shell.css">
 </head>
 <body>
   <div class="overlay" id="sidebar-overlay"></div>
@@ -2267,7 +2268,7 @@
         <div class="brand-info">
           <div class="brand-title-row">
             <h1 class="brand-title">Quản lý điểm gas</h1>
-            <span class="version-tag">v5.7</span>
+            <span class="version-tag">v5.8</span>
           </div>
           <span class="brand-subtitle">Theo dõi &amp; quản lý gas theo ca</span>
         </div>
@@ -3618,13 +3619,26 @@ function updateExpenseTemplatesDatalist() {
 
 function getExpenseIcon(name) {
   const lower = (name || '').toLowerCase();
-  if (lower.includes('xăng') || lower.includes('xang') || lower.includes('gas') || lower.includes('dầu')) return '⛽';
-  if (lower.includes('cơm') || lower.includes('ăn') || lower.includes('bánh') || lower.includes('phở') || lower.includes('bún')) return '🍚';
-  if (lower.includes('nước') || lower.includes('nuoc') || lower.includes('cafe') || lower.includes('cà phê') || lower.includes('trà')) return '☕';
-  if (lower.includes('xe') || lower.includes('gửi') || lower.includes('đỗ') || lower.includes('bến')) return '🅿️';
-  if (lower.includes('nhớt') || lower.includes('sửa') || lower.includes('vá') || lower.includes('vỏ')) return '🔧';
-  if (lower.includes('thuốc') || lower.includes('y tế')) return '💊';
-  return '💸';
+  const svgWrap = (pathD) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathD}</svg>`;
+  if (lower.includes('xăng') || lower.includes('xang') || lower.includes('gas') || lower.includes('dầu')) {
+    return svgWrap('<path d="M12 2c.7 3.2 4 5.4 4 9.5a4 4 0 1 1-8 0c0-2.1 1.1-4.1 2.2-5.7.5 1.3 1.4 2.1 1.8 2.2 0-2.1 0-4.1 0-6z"/>');
+  }
+  if (lower.includes('cơm') || lower.includes('ăn') || lower.includes('bánh') || lower.includes('phở') || lower.includes('bún')) {
+    return svgWrap('<path d="M3 11h18v1a8 8 0 0 1-16 0v-1z"/><path d="M7 11V7m5 4V5m5 6V7"/>');
+  }
+  if (lower.includes('nước') || lower.includes('nuoc') || lower.includes('cafe') || lower.includes('cà phê') || lower.includes('trà')) {
+    return svgWrap('<path d="M17 8h1a3 3 0 0 1 0 6h-1"/><path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z"/>');
+  }
+  if (lower.includes('xe') || lower.includes('gửi') || lower.includes('đỗ') || lower.includes('bến')) {
+    return svgWrap('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>');
+  }
+  if (lower.includes('nhớt') || lower.includes('sửa') || lower.includes('vá') || lower.includes('vỏ')) {
+    return svgWrap('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-6 6a1.4 1.4 0 0 0 2 2l6-6a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3z"/>');
+  }
+  if (lower.includes('thuốc') || lower.includes('y tế')) {
+    return svgWrap('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>');
+  }
+  return svgWrap('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>');
 }
 
 function renderExpenseQuickChips() {
@@ -3890,7 +3904,9 @@ function updateReportSummary() {
     <div class="report-row"><span class="report-label">Độ lệch đối soát:</span><span class="report-value ${isMatched ? 'highlight' : 'danger'}" style="font-weight:700;">${isMatched ? '0 đ (Khớp tiền)' : (diffFromNet > 0 ? '+ Thừa ' + formatCurrencyCompact(diffFromNet) : '- Thiếu ' + formatCurrencyCompact(Math.abs(diffFromNet)))}</span></div>
   `;
 
-  totalP.innerHTML = `Trạng thái: <span style="font-weight:700; color: ${isMatched ? 'var(--color-success, #10b981)' : 'var(--color-danger, #ef4444)'}">${isMatched ? '✓ Khớp hoàn toàn' : '⚠ Chưa khớp (' + (diffFromNet > 0 ? 'Thừa ' + formatCurrencyCompact(diffFromNet) : 'Thiếu ' + formatCurrencyCompact(Math.abs(diffFromNet))) + ')'}</span>`;
+  const warnSvg = '<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"/></svg>';
+  const checkSvg = '<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="vertical-align:-2px;margin-right:4px;" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>';
+  totalP.innerHTML = `Trạng thái: <span style="font-weight:700; color: ${isMatched ? 'var(--color-success, #10b981)' : 'var(--color-danger, #ef4444)'}">${isMatched ? checkSvg + 'Khớp hoàn toàn' : warnSvg + 'Chưa khớp (' + (diffFromNet > 0 ? 'Thừa ' + formatCurrencyCompact(diffFromNet) : 'Thiếu ' + formatCurrencyCompact(Math.abs(diffFromNet))) + ')'}</span>`;
   summaryDiv.style.display = 'block';
   generateBtn.disabled = !recipient;
 }

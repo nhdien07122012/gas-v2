@@ -1,4 +1,5 @@
 import UIKit
+import SwiftUI
 import WebKit
 import WidgetKit
 import Capacitor
@@ -10,44 +11,31 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
 
-        window = UIWindow(windowScene: windowScene)
-        let bridgeVC = CAPBridgeViewController()
-        window?.rootViewController = bridgeVC
-        window?.makeKeyAndVisible()
+        let bridgeStore = GasBridgeController.shared
+        let rootView = GasRootView(store: bridgeStore)
+        let hostingController = UIHostingController(rootView: rootView)
+
+        let win = UIWindow(windowScene: windowScene)
+        win.rootViewController = hostingController
+        win.overrideUserInterfaceStyle = bridgeStore.colorSchemeMode.uiStyle
+        win.makeKeyAndVisible()
+        self.window = win
+        bridgeStore.hostWindow = win
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        bridgeStore.configureBridgeIfNeeded(messageHandler: self)
 
-        // Đảm bảo bridgeVC đã load view và webView đã được khởi tạo
-        bridgeVC.loadViewIfNeeded()
-        _ = bridgeVC.view
-        setupBridgeHandlers(for: bridgeVC)
-
-        // Xử lý 3D Touch Quick Action khi khởi động ứng dụng (Cold Start)
         if let shortcutItem = connectionOptions.shortcutItem {
             handleShortcutItem(shortcutItem)
         }
 
-        // Xử lý Deep Link từ Widget (Cold Start)
         if let url = connectionOptions.urlContexts.first?.url {
             handleDeepLink(url)
         }
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
-        if let bridgeVC = window?.rootViewController as? CAPBridgeViewController {
-            setupBridgeHandlers(for: bridgeVC)
-        }
-    }
-
-    private func setupBridgeHandlers(for bridgeVC: CAPBridgeViewController) {
-        bridgeVC.loadViewIfNeeded()
-        _ = bridgeVC.view
-        guard let webView = bridgeVC.webView else { return }
-        let controller = webView.configuration.userContentController
-        controller.removeScriptMessageHandler(forName: "gasWidgetBridge")
-        controller.removeScriptMessageHandler(forName: "gasLocationBridge")
-        controller.add(self, name: "gasWidgetBridge")
-        controller.add(self, name: "gasLocationBridge")
+        GasBridgeController.shared.configureBridgeIfNeeded(messageHandler: self)
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -67,7 +55,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
             let expenseFormatted = dict["expenseFormatted"] as? String ?? (expenseTotal > 0 ? "-\(expenseTotal)" : "0 đ")
             let nowTime = Date().timeIntervalSince1970
 
-            // 1. Lưu vào Shared UserDefaults (App Group)
             defaults.set(shift, forKey: "widget_shift")
             defaults.set(shiftKey, forKey: "widget_shiftKey")
             defaults.set(count, forKey: "widget_count")
@@ -91,7 +78,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
                 std.set(data, forKey: "widget_expensesByShift")
             }
 
-            // 2. Lưu vào standard defaults làm dự phòng
             std.set(shift, forKey: "widget_shift")
             std.set(shiftKey, forKey: "widget_shiftKey")
             std.set(count, forKey: "widget_count")
@@ -108,7 +94,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
                 std.set(expenseFormatted, forKey: "widget_expenseFormatted_\(shiftKey)")
             }
 
-            // 3. Lưu vào file JSON trong Shared Container để Widget đọc dự phòng trực tiếp
             if let containerURL = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.vnpost.gasmanager.v2") {
                 let fileURL = containerURL.appendingPathComponent("widget_data.json")
                 if let jsonData = try? JSONSerialization.data(withJSONObject: dict, options: [.prettyPrinted]) {
@@ -120,20 +105,28 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
                 WidgetCenter.shared.reloadAllTimelines()
             }
 
+            Task { @MainActor in
+                GasBridgeController.shared.updateLiveSummary(from: dict)
+            }
+
         } else if message.name == "gasLocationBridge" {
-            NativeLocationManager.shared.getCurrentLocation { [weak self] result in
+            NativeLocationManager.shared.getCurrentLocation { result in
                 DispatchQueue.main.async {
-                    guard let bridgeVC = self?.window?.rootViewController as? CAPBridgeViewController else { return }
                     switch result {
                     case .success(let coord):
                         let js = "if (typeof window.onNativeLocationSuccess === 'function') { window.onNativeLocationSuccess(\(coord.latitude), \(coord.longitude)); }"
-                        bridgeVC.webView?.evaluateJavaScript(js, completionHandler: nil)
+                        GasBridgeController.shared.evaluateJS(js)
                     case .failure(let error):
                         let escapedError = error.localizedDescription.replacingOccurrences(of: "'", with: "\\'").replacingOccurrences(of: "\n", with: " ")
                         let js = "if (typeof window.onNativeLocationError === 'function') { window.onNativeLocationError('\(escapedError)'); }"
-                        bridgeVC.webView?.evaluateJavaScript(js, completionHandler: nil)
+                        GasBridgeController.shared.evaluateJS(js)
                     }
                 }
+            }
+
+        } else if message.name == "gasShellBridge", let dict = message.body as? [String: Any] {
+            Task { @MainActor in
+                GasBridgeController.shared.handleShellMessage(dict)
             }
         }
     }
@@ -149,69 +142,58 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
     }
 
-    // Xử lý Deep Link mở app từ Widget
     private func handleDeepLink(_ url: URL) {
         let urlStr = url.absoluteString
         if url.host == "add_point" || urlStr.contains("add_point") {
-            triggerQuickAction(jsCode: """
-            (function() {
-                if (typeof window.quickActionAddPoint === 'function') {
-                    window.quickActionAddPoint();
-                    return true;
-                }
-                return false;
-            })();
-            """, retries: 10)
+            Task { @MainActor in
+                GasBridgeController.shared.openGasPointsAndRun(jsCode: """
+                (function() {
+                    if (typeof window.quickActionAddPoint === 'function') {
+                        window.quickActionAddPoint();
+                        return true;
+                    }
+                    return false;
+                })();
+                """)
+            }
         } else if url.host == "clipboard" || urlStr.contains("clipboard") {
-            triggerQuickAction(jsCode: """
-            (function() {
-                if (typeof window.quickActionClipboard === 'function') {
-                    window.quickActionClipboard();
-                    return true;
-                } else {
-                    window.location.href = 'clipboard.html';
-                    return true;
-                }
-            })();
-            """, retries: 10)
+            Task { @MainActor in
+                GasBridgeController.shared.selectedTab = .clipboard
+            }
         } else if url.host == "diemtien" || urlStr.contains("diemtien") {
-            triggerQuickAction(jsCode: """
-            (function() {
-                window.location.href = 'diemtien.html';
-                return true;
-            })();
-            """, retries: 10)
+            Task { @MainActor in
+                GasBridgeController.shared.selectedTab = .moneyCount
+            }
         } else if url.host == "report" || urlStr.contains("report") {
-            triggerQuickAction(jsCode: """
-            (function() {
-                if (typeof openReportModal === 'function') {
-                    openReportModal();
-                    return true;
-                } else {
-                    window.location.href = 'index.html?action=report';
-                    return true;
-                }
-            })();
-            """, retries: 10)
+            Task { @MainActor in
+                GasBridgeController.shared.openGasPointsAndRun(jsCode: """
+                (function() {
+                    if (typeof openReportModal === 'function') {
+                        openReportModal();
+                        return true;
+                    }
+                    return false;
+                })();
+                """)
+            }
         } else if url.host == "expense" || urlStr.contains("expense") {
-            triggerQuickAction(jsCode: """
-            (function() {
-                if (typeof window.quickActionExpense === 'function') {
-                    window.quickActionExpense();
-                    return true;
-                } else if (typeof openExpenseModal === 'function') {
-                    openExpenseModal();
-                    return true;
-                } else {
-                    window.location.href = 'index.html?action=expense';
-                    return true;
-                }
-            })();
-            """, retries: 10)
+            Task { @MainActor in
+                GasBridgeController.shared.openGasPointsAndRun(jsCode: """
+                (function() {
+                    if (typeof window.quickActionExpense === 'function') {
+                        window.quickActionExpense();
+                        return true;
+                    } else if (typeof openExpenseModal === 'function') {
+                        openExpenseModal();
+                        return true;
+                    }
+                    return false;
+                })();
+                """)
+            }
         }
     }
 
-    // Xử lý 3D Touch Quick Action khi ứng dụng đang chạy ngầm hoặc đã mở (Warm Start)
     func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
         let handled = handleShortcutItem(shortcutItem)
         completionHandler(handled)
@@ -220,50 +202,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
     @discardableResult
     func handleShortcutItem(_ shortcutItem: UIApplicationShortcutItem) -> Bool {
         if shortcutItem.type == "vn.vnpost.gas.add_point" {
-            triggerQuickAction(jsCode: """
-            (function() {
-                if (typeof window.quickActionAddPoint === 'function') {
-                    window.quickActionAddPoint();
-                    return true;
-                }
-                return false;
-            })();
-            """, retries: 10)
+            Task { @MainActor in
+                GasBridgeController.shared.openGasPointsAndRun(jsCode: """
+                (function() {
+                    if (typeof window.quickActionAddPoint === 'function') {
+                        window.quickActionAddPoint();
+                        return true;
+                    }
+                    return false;
+                })();
+                """)
+            }
             return true
         } else if shortcutItem.type == "vn.vnpost.gas.clipboard" {
-            triggerQuickAction(jsCode: """
-            (function() {
-                if (typeof window.quickActionClipboard === 'function') {
-                    window.quickActionClipboard();
-                    return true;
-                } else {
-                    window.location.href = 'clipboard.html';
-                    return true;
-                }
-            })();
-            """, retries: 10)
+            Task { @MainActor in
+                GasBridgeController.shared.selectedTab = .clipboard
+            }
+            return true
         }
         return false
-    }
-
-    private func triggerQuickAction(jsCode: String, retries: Int) {
-        guard let bridgeVC = window?.rootViewController as? CAPBridgeViewController else {
-            if retries > 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-                    self?.triggerQuickAction(jsCode: jsCode, retries: retries - 1)
-                }
-            }
-            return
-        }
-
-        bridgeVC.webView?.evaluateJavaScript(jsCode) { [weak self] (result, error) in
-            let success = (result as? Bool) == true
-            if !success && retries > 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-                    self?.triggerQuickAction(jsCode: jsCode, retries: retries - 1)
-                }
-            }
-        }
     }
 }
 
@@ -362,7 +319,6 @@ class NativeLocationManager: NSObject, CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
-        // Nhận tọa độ có độ chính xác hợp lý
         if location.horizontalAccuracy >= 0 {
             manager.stopUpdatingLocation()
             finish(with: .success(location.coordinate))

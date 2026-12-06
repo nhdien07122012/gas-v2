@@ -1185,6 +1185,7 @@
     }
   })();
 </script>
+<link rel="stylesheet" href="assets/ios26-liquid-glass-shell.css">
 </head>
 <body>
   <!-- Page Loading Overlay -->
@@ -1608,7 +1609,11 @@ function showToast(message, type = 'success') {
 // ========== HIỆU ỨNG TIỀN RƠI ==========
 function createMoneyRain() {
   const moneyRain = document.getElementById('money-rain');
-  const moneySymbols = ['💰', '💵', '💸', '🪙', '💎', '💶', '💷', '💴', '🤑', '💳'];
+  const moneyIcons = [
+    '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg>',
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" aria-hidden="true"><polygon points="6 3 18 3 22 9 12 21 2 9"/></svg>'
+  ];
 
   moneyRain.innerHTML = '';
   const particleCount = Math.min(Math.max(window.innerWidth / 20, 30), 50);
@@ -1617,14 +1622,14 @@ function createMoneyRain() {
     const particle = document.createElement('div');
     particle.className = 'money-particle';
 
-    const symbol = moneySymbols[Math.floor(Math.random() * moneySymbols.length)];
-    particle.textContent = symbol;
+    const symbol = moneyIcons[Math.floor(Math.random() * moneyIcons.length)];
+    particle.innerHTML = symbol;
 
     const left = Math.random() * 100;
     particle.style.left = `${left}%`;
 
-    const size = 20 + Math.random() * 30;
-    particle.style.fontSize = `${size}px`;
+    const scale = 0.8 + Math.random() * 0.8;
+    particle.style.transform = `scale(${scale.toFixed(2)})`;
 
     const duration = 2 + Math.random() * 3;
     const delay = Math.random() * 2;
