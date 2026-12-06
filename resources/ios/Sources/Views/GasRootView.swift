@@ -106,7 +106,7 @@ struct GasRootView: View {
                 }
             } else if page == .moneyCount {
                 Button {
-                    store.evaluateJS("if (typeof resetForm === 'function') resetForm();")
+                    store.evaluateJS("if (typeof resetForm === 'function') resetForm();", on: page)
                 } label: {
                     Image(systemName: "arrow.counterclockwise")
                 }
@@ -167,7 +167,7 @@ struct GasRootView: View {
                 Button {
                     store.openGasPointsAndRun(jsCode: "if (typeof openOutOfHoursModal === 'function') { openOutOfHoursModal(); true; } else { false; }")
                 } label: {
-                    Label("Thêm điểm ngoài ca", systemImage: "clock.badge.plus")
+                    Label("Thêm điểm ngoài ca", systemImage: "calendar.badge.plus")
                 }
 
                 Button {
@@ -241,7 +241,7 @@ struct GasRootView: View {
             if currentPage == .gasPoints {
                 Section {
                     Button(role: .destructive) {
-                        store.evaluateJS("if (typeof resetForm === 'function') resetForm();")
+                        store.evaluateJS("if (typeof resetForm === 'function') resetForm();", on: .gasPoints)
                     } label: {
                         Label("Xóa trắng biểu mẫu", systemImage: "xmark.circle")
                     }

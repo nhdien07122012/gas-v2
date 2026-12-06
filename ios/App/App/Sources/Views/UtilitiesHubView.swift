@@ -176,14 +176,14 @@ struct UtilitiesHubView: View {
 
                 quickActionTile(
                     title: "Điểm ngoài ca",
-                    symbol: "clock.badge.plus",
+                    symbol: "calendar.badge.plus",
                     tint: .indigo
                 ) {
                     store.openGasPointsAndRun(jsCode: "if (typeof openOutOfHoursModal === 'function') { openOutOfHoursModal(); true; } else { false; }")
                 }
 
                 quickActionTile(
-                    title: "Hàng đợi đồng bộ",
+                    title: "Hàng đợi",
                     symbol: "tray.full.fill",
                     tint: store.queueCount > 0 ? .red : .teal
                 ) {
@@ -228,16 +228,23 @@ struct UtilitiesHubView: View {
                 Image(systemName: symbol)
                     .font(.title3.weight(.semibold))
                     .foregroundStyle(tint)
+                    .frame(width: 26, height: 26, alignment: .leading)
                 Text(title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .padding(14)
             .background(cardSurface)
         }
         .buttonStyle(.plain)
+    }
+
+    private var buildLabel: String {
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "5"
+        return "v5.8 • Build \(build)"
     }
 
     private var appearanceSection: some View {
@@ -279,7 +286,7 @@ struct UtilitiesHubView: View {
                     Button {
                         store.showAboutSheet = true
                     } label: {
-                        Label("v5.8 • Build 2", systemImage: "info.circle")
+                        Label(buildLabel, systemImage: "info.circle")
                             .font(.subheadline.weight(.medium))
                     }
                 }

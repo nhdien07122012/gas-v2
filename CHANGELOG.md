@@ -6,10 +6,27 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 5 (v2.0 / UI v5.8) - Đồng đều kích thước ô Thao tác nhanh & Giữ nguyên dữ liệu khi chuyển tab](#build-5-v20--ui-v58---2026-12-06)
 - [Build 4 (v2.0 / UI v5.8) - Sửa lỗi SPM `CapApp-SPM/Package.swift` (`.v18` trên `swift-tools-version: 5.9`)](#build-4-v20--ui-v58---2026-12-06)
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 5 (v2.0 / UI v5.8)] - 2026-12-06
+- **Commit SHA**: `main` (cải tiến UX & kiến trúc Multi-WebView sau commit `7c57160`)
+- **Mục tiêu**:
+  1. Căn đều 100% kích thước các ô trong mục "Thao tác nhanh ca" trên tab **Tiện ích** và sửa lỗi thiếu icon/cắt chữ.
+  2. Giữ nguyên hoàn toàn dữ liệu đang nhập, DOM và vị trí cuộn khi chuyển qua lại giữa các tab dưới dock (không reload trang web khi chuyển tab).
+- **Chi tiết kỹ thuật**:
+  - `UtilitiesHubView.swift` & `GasRootView.swift`: Thay `clock.badge.plus` (không tồn tại trong SF Symbols) bằng `calendar.badge.plus`; rút gọn nhãn `"Hàng đợi đồng bộ"` ➔ `"Hàng đợi"`; cố định khung icon (`26x26`) và chiều cao tối thiểu (`minHeight: 56`) + `.minimumScaleFactor(0.85)` cho `quickActionTile`; đọc Build number động từ `CFBundleVersion`.
+  - `GasBridgeController.swift` & `SceneDelegate.swift`: Áp dụng kiến trúc Multi-WebView khởi tạo lười (`GasPageBridgeViewController: CAPBridgeViewController` override `instanceDescriptor()` đặt `appStartPath = page.fileName` cho từng tab/trang). Tất cả WebView dùng chung `WKWebsiteDataStore` và origin `capacitor://localhost` nên chia sẻ 100% `localStorage`, đồng thời mỗi tab giữ sống độc lập DOM và input đang nhập dở khi chuyển tab qua lại.
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `5`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 

@@ -23,7 +23,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
         bridgeStore.hostWindow = win
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
-        bridgeStore.configureBridgeIfNeeded(messageHandler: self)
+        bridgeStore.configureMessageHandler(self)
 
         if let shortcutItem = connectionOptions.shortcutItem {
             handleShortcutItem(shortcutItem)
@@ -35,7 +35,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
-        GasBridgeController.shared.configureBridgeIfNeeded(messageHandler: self)
+        GasBridgeController.shared.configureMessageHandler(self)
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -110,16 +110,21 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
             }
 
         } else if message.name == "gasLocationBridge" {
-            NativeLocationManager.shared.getCurrentLocation { result in
-                Task { @MainActor in
-                    switch result {
-                    case .success(let coord):
-                        let js = "if (typeof window.onNativeLocationSuccess === 'function') { window.onNativeLocationSuccess(\(coord.latitude), \(coord.longitude)); }"
-                        GasBridgeController.shared.evaluateJS(js)
-                    case .failure(let error):
-                        let escapedError = error.localizedDescription.replacingOccurrences(of: "'", with: "\\'").replacingOccurrences(of: "\n", with: " ")
-                        let js = "if (typeof window.onNativeLocationError === 'function') { window.onNativeLocationError('\(escapedError)'); }"
-                        GasBridgeController.shared.evaluateJS(js)
+            let requesterWebView = message.webView
+            Task { @MainActor in
+                let requestID = GasBridgeController.shared.registerLocationRequester(requesterWebView)
+                NativeLocationManager.shared.getCurrentLocation { result in
+                    Task { @MainActor in
+                        let targetWebView = GasBridgeController.shared.resolveLocationRequester(requestID)
+                        switch result {
+                        case .success(let coord):
+                            let js = "if (typeof window.onNativeLocationSuccess === 'function') { window.onNativeLocationSuccess(\(coord.latitude), \(coord.longitude)); }"
+                            targetWebView?.evaluateJavaScript(js, completionHandler: nil)
+                        case .failure(let error):
+                            let escapedError = error.localizedDescription.replacingOccurrences(of: "'", with: "\\'").replacingOccurrences(of: "\n", with: " ")
+                            let js = "if (typeof window.onNativeLocationError === 'function') { window.onNativeLocationError('\(escapedError)'); }"
+                            targetWebView?.evaluateJavaScript(js, completionHandler: nil)
+                        }
                     }
                 }
             }

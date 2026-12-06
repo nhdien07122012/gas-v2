@@ -4,11 +4,30 @@ import UIKit
 import WebKit
 import Capacitor
 
+final class GasPageBridgeViewController: CAPBridgeViewController {
+    let page: GasWebPage
+
+    init(page: GasWebPage) {
+        self.page = page
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        self.page = .gasPoints
+        super.init(coder: coder)
+    }
+
+    override func instanceDescriptor() -> InstanceDescriptor {
+        let descriptor = super.instanceDescriptor()
+        descriptor.appStartPath = page.fileName
+        descriptor.handleApplicationNotifications = (page == .gasPoints)
+        return descriptor
+    }
+}
+
 @MainActor
 final class GasBridgeController: NSObject, ObservableObject {
     static let shared = GasBridgeController()
-
-    let bridgeVC = CAPBridgeViewController()
 
     @Published var selectedTab: GasAppTab = .gasPoints
     @Published var utilityPath: [GasWebPage] = []
@@ -23,14 +42,31 @@ final class GasBridgeController: NSObject, ObservableObject {
 
     weak var hostWindow: UIWindow?
 
+    var activeWebView: WKWebView? {
+        if let activePage = currentVisiblePage, let wv = bridgeControllers[activePage]?.webView {
+            return wv
+        }
+        return bridgeControllers[.gasPoints]?.webView
+    }
+
+    private var currentVisiblePage: GasWebPage? {
+        switch selectedTab {
+        case .utilities:
+            return utilityPath.last
+        default:
+            return selectedTab.webPage
+        }
+    }
+
     private let colorSchemeStorageKey = "gas_ios_color_scheme"
-    private var isBridgeConfigured = false
-    private var hasInstalledScripts = false
-    private var urlObservation: NSKeyValueObservation?
+    private var bridgeControllers: [GasWebPage: GasPageBridgeViewController] = [:]
+    private var configuredPages: Set<GasWebPage> = []
+    private var urlObservations: [GasWebPage: NSKeyValueObservation] = [:]
+    private var pendingLocationWebViews: [UUID: WKWebView] = [:]
+    private weak var messageHandler: WKScriptMessageHandler?
     private var currentTopInset: CGFloat = 102
     private var currentBottomInset: CGFloat = 92
     private var toastDismissTask: Task<Void, Never>?
-    private var pendingNavigationFile: String?
 
     private override init() {
         let savedSchemeRaw = UserDefaults.standard.string(forKey: colorSchemeStorageKey) ?? AppColorSchemeMode.system.rawValue
@@ -39,30 +75,57 @@ final class GasBridgeController: NSObject, ObservableObject {
         super.init()
     }
 
-    func configureBridgeIfNeeded(messageHandler: WKScriptMessageHandler) {
-        bridgeVC.loadViewIfNeeded()
-        _ = bridgeVC.view
+    func configureMessageHandler(_ handler: WKScriptMessageHandler) {
+        messageHandler = handler
+        for page in Array(bridgeControllers.keys) {
+            configureController(for: page)
+        }
+    }
 
-        guard let webView = bridgeVC.webView else { return }
+    private func controller(for page: GasWebPage) -> GasPageBridgeViewController {
+        if let existing = bridgeControllers[page] {
+            configureController(for: page)
+            return existing
+        }
+        let vc = GasPageBridgeViewController(page: page)
+        bridgeControllers[page] = vc
+        vc.loadViewIfNeeded()
+        _ = vc.view
+        configureController(for: page)
+        return vc
+    }
+
+    private func configureController(for page: GasWebPage) {
+        guard let vc = bridgeControllers[page] else { return }
+        vc.loadViewIfNeeded()
+        _ = vc.view
+
+        guard let webView = vc.webView else { return }
 
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear
         webView.scrollView.contentInsetAdjustmentBehavior = .never
 
-        let controller = webView.configuration.userContentController
-        controller.removeScriptMessageHandler(forName: "gasWidgetBridge")
-        controller.removeScriptMessageHandler(forName: "gasLocationBridge")
-        controller.removeScriptMessageHandler(forName: "gasShellBridge")
-        controller.add(messageHandler, name: "gasWidgetBridge")
-        controller.add(messageHandler, name: "gasLocationBridge")
-        controller.add(messageHandler, name: "gasShellBridge")
+        let userContentController = webView.configuration.userContentController
+        if let messageHandler {
+            userContentController.removeScriptMessageHandler(forName: "gasWidgetBridge")
+            userContentController.removeScriptMessageHandler(forName: "gasLocationBridge")
+            userContentController.removeScriptMessageHandler(forName: "gasShellBridge")
+            userContentController.add(messageHandler, name: "gasWidgetBridge")
+            userContentController.add(messageHandler, name: "gasLocationBridge")
+            userContentController.add(messageHandler, name: "gasShellBridge")
+        }
 
-        if !hasInstalledScripts {
-            hasInstalledScripts = true
+        if !configuredPages.contains(page) {
+            configuredPages.insert(page)
 
             let startScript = WKUserScript(
-                source: Self.documentStartScript(themeValue: colorSchemeMode.jsThemeValue, topInset: currentTopInset, bottomInset: currentBottomInset),
+                source: Self.documentStartScript(
+                    themeValue: colorSchemeMode.jsThemeValue,
+                    topInset: currentTopInset,
+                    bottomInset: currentBottomInset
+                ),
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: true
             )
@@ -71,58 +134,55 @@ final class GasBridgeController: NSObject, ObservableObject {
                 injectionTime: .atDocumentEnd,
                 forMainFrameOnly: true
             )
-            controller.addUserScript(startScript)
-            controller.addUserScript(endScript)
-        }
+            userContentController.addUserScript(startScript)
+            userContentController.addUserScript(endScript)
 
-        if !isBridgeConfigured {
-            isBridgeConfigured = true
-            urlObservation = webView.observe(\.url, options: [.new]) { [weak self] _, change in
+            urlObservations[page] = webView.observe(\.url, options: [.new]) { [weak self] _, change in
                 let observedURL = change.newValue ?? nil
                 Task { @MainActor [weak self] in
-                    self?.handleObservedWebViewURL(observedURL)
+                    self?.handleObservedWebViewURL(observedURL, fromOwnerPage: page)
                 }
             }
         }
 
-        applyThemeToWebView()
-        applySafeAreaInsetsToWebView()
+        applyThemeToWebView(webView)
+        applySafeAreaInsetsToWebView(webView)
     }
 
     func attachWebView(to containerView: UIView, for page: GasWebPage) {
-        bridgeVC.loadViewIfNeeded()
-        _ = bridgeVC.view
-
+        let vc = controller(for: page)
         let targetVC = containerView.nearestViewController()
-        if bridgeVC.parent !== targetVC {
-            if bridgeVC.parent != nil {
-                bridgeVC.willMove(toParent: nil)
-                bridgeVC.view.removeFromSuperview()
-                bridgeVC.removeFromParent()
+
+        if vc.parent !== targetVC {
+            if vc.parent != nil {
+                vc.willMove(toParent: nil)
+                vc.view.removeFromSuperview()
+                vc.removeFromParent()
             }
             if let targetVC {
-                targetVC.addChild(bridgeVC)
+                targetVC.addChild(vc)
             }
         }
 
-        if bridgeVC.view.superview !== containerView {
-            bridgeVC.view.removeFromSuperview()
-            bridgeVC.view.translatesAutoresizingMaskIntoConstraints = false
-            containerView.addSubview(bridgeVC.view)
+        if vc.view.superview !== containerView {
+            vc.view.removeFromSuperview()
+            vc.view.translatesAutoresizingMaskIntoConstraints = false
+            containerView.addSubview(vc.view)
             NSLayoutConstraint.activate([
-                bridgeVC.view.topAnchor.constraint(equalTo: containerView.topAnchor),
-                bridgeVC.view.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-                bridgeVC.view.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-                bridgeVC.view.bottomAnchor.constraint(equalTo: containerView.bottomAnchor)
+                vc.view.topAnchor.constraint(equalTo: containerView.topAnchor),
+                vc.view.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+                vc.view.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+                vc.view.bottomAnchor.constraint(equalTo: containerView.bottomAnchor)
             ])
-            if let targetVC, bridgeVC.parent === targetVC {
-                bridgeVC.didMove(toParent: targetVC)
+            if let targetVC, vc.parent === targetVC {
+                vc.didMove(toParent: targetVC)
             }
         }
 
-        navigateWebViewIfNeeded(to: page)
-        applySafeAreaInsetsToWebView()
-        applyThemeToWebView()
+        if let webView = vc.webView {
+            applySafeAreaInsetsToWebView(webView)
+            applyThemeToWebView(webView)
+        }
     }
 
     func updateSafeAreaInsets(top: CGFloat, bottom: CGFloat) {
@@ -133,14 +193,22 @@ final class GasBridgeController: NSObject, ObservableObject {
         }
         currentTopInset = effectiveTop
         currentBottomInset = effectiveBottom
-        applySafeAreaInsetsToWebView()
+        for vc in bridgeControllers.values {
+            if let webView = vc.webView {
+                applySafeAreaInsetsToWebView(webView)
+            }
+        }
     }
 
     func applyColorScheme(_ mode: AppColorSchemeMode) {
         colorSchemeMode = mode
         UserDefaults.standard.set(mode.rawValue, forKey: colorSchemeStorageKey)
         hostWindow?.overrideUserInterfaceStyle = mode.uiStyle
-        applyThemeToWebView()
+        for vc in bridgeControllers.values {
+            if let webView = vc.webView {
+                applyThemeToWebView(webView)
+            }
+        }
     }
 
     func openGasPointsAndRun(jsCode: String, retries: Int = 12) {
@@ -148,9 +216,10 @@ final class GasBridgeController: NSObject, ObservableObject {
         if !utilityPath.isEmpty {
             utilityPath.removeAll()
         }
+        _ = controller(for: .gasPoints)
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 120_000_000)
-            self?.runJSWhenReady(jsCode, targetFile: GasWebPage.gasPoints.fileName, retries: retries)
+            self?.runJSWhenReady(jsCode, targetPage: .gasPoints, retries: retries)
         }
     }
 
@@ -185,7 +254,7 @@ final class GasBridgeController: NSObject, ObservableObject {
                 }
                 return false;
             })();
-            """, targetFile: targetPage.fileName)
+            """, targetPage: targetPage)
         case .moneyCount:
             runJSWhenReady("""
             (function() {
@@ -195,7 +264,7 @@ final class GasBridgeController: NSObject, ObservableObject {
                 }
                 return false;
             })();
-            """, targetFile: targetPage.fileName)
+            """, targetPage: targetPage)
         case .locations:
             triggerRefresh(for: .locations)
         case .clipboard:
@@ -207,7 +276,7 @@ final class GasBridgeController: NSObject, ObservableObject {
                 }
                 return false;
             })();
-            """, targetFile: targetPage.fileName)
+            """, targetPage: targetPage)
         case .salary:
             runJSWhenReady("""
             (function() {
@@ -217,7 +286,7 @@ final class GasBridgeController: NSObject, ObservableObject {
                 }
                 return false;
             })();
-            """, targetFile: targetPage.fileName)
+            """, targetPage: targetPage)
         case .gasRemaining:
             runJSWhenReady("""
             (function() {
@@ -227,7 +296,7 @@ final class GasBridgeController: NSObject, ObservableObject {
                 }
                 return false;
             })();
-            """, targetFile: targetPage.fileName)
+            """, targetPage: targetPage)
         case .prediction:
             runJSWhenReady("""
             (function() {
@@ -237,7 +306,7 @@ final class GasBridgeController: NSObject, ObservableObject {
                 }
                 return false;
             })();
-            """, targetFile: targetPage.fileName)
+            """, targetPage: targetPage)
         }
     }
 
@@ -285,15 +354,33 @@ final class GasBridgeController: NSObject, ObservableObject {
             })();
             """
         }
-        evaluateJS(js)
+        evaluateJS(js, on: page)
     }
 
-    func evaluateJS(_ js: String, completion: ((Any?, Error?) -> Void)? = nil) {
-        guard let webView = bridgeVC.webView else {
+    func registerLocationRequester(_ webView: WKWebView?) -> UUID {
+        let id = UUID()
+        if let webView {
+            pendingLocationWebViews[id] = webView
+        }
+        return id
+    }
+
+    func resolveLocationRequester(_ id: UUID) -> WKWebView? {
+        pendingLocationWebViews.removeValue(forKey: id) ?? activeWebView
+    }
+
+    func evaluateJS(_ js: String, on page: GasWebPage? = nil, completion: ((Any?, Error?) -> Void)? = nil) {
+        let targetWebView: WKWebView?
+        if let page {
+            targetWebView = controller(for: page).webView
+        } else {
+            targetWebView = activeWebView
+        }
+        guard let targetWebView else {
             completion?(nil, nil)
             return
         }
-        webView.evaluateJavaScript(js, completionHandler: completion)
+        targetWebView.evaluateJavaScript(js, completionHandler: completion)
     }
 
     func updateLiveSummary(from dict: [String: Any]) {
@@ -358,86 +445,50 @@ final class GasBridgeController: NSObject, ObservableObject {
 
     // MARK: - Private Helpers
 
-    private func navigateWebViewIfNeeded(to page: GasWebPage) {
-        guard let webView = bridgeVC.webView else { return }
-        let currentURL = webView.url
-        let currentFile = currentURL?.lastPathComponent ?? ""
-
-        // Cold start: let Capacitor finish loading initial index.html
-        if currentURL == nil && page == .gasPoints {
-            pendingNavigationFile = nil
-            return
-        }
-
-        if currentFile.lowercased() == page.fileName.lowercased() {
-            pendingNavigationFile = nil
-            return
-        }
-
-        if pendingNavigationFile?.lowercased() == page.fileName.lowercased() {
-            return
-        }
-
-        pendingNavigationFile = page.fileName
-
-        if let currentURL {
-            var components = URLComponents(url: currentURL, resolvingAgainstBaseURL: false)
-            let basePath = (currentURL.deletingLastPathComponent().path as NSString).appendingPathComponent(page.fileName)
-            components?.path = basePath
-            components?.query = nil
-            components?.fragment = nil
-            if let targetURL = components?.url {
-                webView.load(URLRequest(url: targetURL))
-                return
-            }
-        }
-
-        let escaped = page.fileName.replacingOccurrences(of: "'", with: "\\'")
-        webView.evaluateJavaScript("window.location.href = '\(escaped)';", completionHandler: nil)
-    }
-
-    private func handleObservedWebViewURL(_ url: URL?) {
+    private func handleObservedWebViewURL(_ url: URL?, fromOwnerPage ownerPage: GasWebPage) {
         guard let url else { return }
         let file = url.lastPathComponent
-        pendingNavigationFile = nil
 
-        if let matchedPage = GasWebPage.from(fileName: file) {
-            switch matchedPage.owningTab {
-            case .utilities:
-                if selectedTab != .utilities {
-                    selectedTab = .utilities
-                }
-                if utilityPath.last != matchedPage {
-                    utilityPath = [matchedPage]
-                }
-            default:
-                if selectedTab != matchedPage.owningTab {
-                    selectedTab = matchedPage.owningTab
+        if let matchedPage = GasWebPage.from(fileName: file), matchedPage != ownerPage {
+            navigateToTabOrUtility(for: matchedPage)
+
+            // Restore the original page inside ownerPage's dedicated WebView so its slot stays clean
+            if let ownerWebView = bridgeControllers[ownerPage]?.webView {
+                var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+                components?.path = (url.deletingLastPathComponent().path as NSString).appendingPathComponent(ownerPage.fileName)
+                components?.query = nil
+                components?.fragment = nil
+                if let restoreURL = components?.url {
+                    ownerWebView.load(URLRequest(url: restoreURL))
                 }
             }
+            return
         }
 
-        applySafeAreaInsetsToWebView()
-        applyThemeToWebView()
+        if let ownerWebView = bridgeControllers[ownerPage]?.webView {
+            applySafeAreaInsetsToWebView(ownerWebView)
+            applyThemeToWebView(ownerWebView)
+        }
     }
 
-    private func runJSWhenReady(_ jsCode: String, targetFile: String, retries: Int = 12) {
-        guard let webView = bridgeVC.webView else {
+    private func runJSWhenReady(_ jsCode: String, targetPage: GasWebPage, retries: Int = 12) {
+        let vc = controller(for: targetPage)
+        guard let webView = vc.webView else {
             if retries > 0 {
                 Task { @MainActor [weak self] in
                     try? await Task.sleep(nanoseconds: 250_000_000)
-                    self?.runJSWhenReady(jsCode, targetFile: targetFile, retries: retries - 1)
+                    self?.runJSWhenReady(jsCode, targetPage: targetPage, retries: retries - 1)
                 }
             }
             return
         }
 
         let currentFile = webView.url?.lastPathComponent.lowercased() ?? ""
-        if currentFile != targetFile.lowercased() {
+        if currentFile != targetPage.fileName.lowercased() {
             if retries > 0 {
                 Task { @MainActor [weak self] in
                     try? await Task.sleep(nanoseconds: 250_000_000)
-                    self?.runJSWhenReady(jsCode, targetFile: targetFile, retries: retries - 1)
+                    self?.runJSWhenReady(jsCode, targetPage: targetPage, retries: retries - 1)
                 }
             }
             return
@@ -448,13 +499,13 @@ final class GasBridgeController: NSObject, ObservableObject {
             if !ok && retries > 0 {
                 Task { @MainActor [weak self] in
                     try? await Task.sleep(nanoseconds: 250_000_000)
-                    self?.runJSWhenReady(jsCode, targetFile: targetFile, retries: retries - 1)
+                    self?.runJSWhenReady(jsCode, targetPage: targetPage, retries: retries - 1)
                 }
             }
         }
     }
 
-    private func applySafeAreaInsetsToWebView() {
+    private func applySafeAreaInsetsToWebView(_ webView: WKWebView) {
         let top = Int(currentTopInset.rounded())
         let bottom = Int(currentBottomInset.rounded())
         let js = """
@@ -466,10 +517,10 @@ final class GasBridgeController: NSObject, ObservableObject {
             root.style.setProperty('--ios-bottom-inset', '\(bottom)px');
         })();
         """
-        bridgeVC.webView?.evaluateJavaScript(js, completionHandler: nil)
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
-    private func applyThemeToWebView() {
+    private func applyThemeToWebView(_ webView: WKWebView) {
         let jsTheme: String
         if let val = colorSchemeMode.jsThemeValue {
             jsTheme = """
@@ -492,7 +543,7 @@ final class GasBridgeController: NSObject, ObservableObject {
             if (typeof updateThemeUI === 'function') { updateThemeUI(); }
         })();
         """
-        bridgeVC.webView?.evaluateJavaScript(js, completionHandler: nil)
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
     private static func documentStartScript(themeValue: String?, topInset: CGFloat, bottomInset: CGFloat) -> String {
