@@ -77,8 +77,8 @@ final class GasBridgeController: NSObject, ObservableObject {
 
         if !isBridgeConfigured {
             isBridgeConfigured = true
-            urlObservation = webView.observe(\.url, options: [.new]) { [weak self] webView, _ in
-                let observedURL = webView.url
+            urlObservation = webView.observe(\.url, options: [.new]) { [weak self] _, change in
+                let observedURL = change.newValue ?? nil
                 Task { @MainActor [weak self] in
                     self?.handleObservedWebViewURL(observedURL)
                 }
@@ -148,7 +148,8 @@ final class GasBridgeController: NSObject, ObservableObject {
         if !utilityPath.isEmpty {
             utilityPath.removeAll()
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 120_000_000)
             self?.runJSWhenReady(jsCode, targetFile: GasWebPage.gasPoints.fileName, retries: retries)
         }
     }
@@ -423,7 +424,8 @@ final class GasBridgeController: NSObject, ObservableObject {
     private func runJSWhenReady(_ jsCode: String, targetFile: String, retries: Int = 12) {
         guard let webView = bridgeVC.webView else {
             if retries > 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 250_000_000)
                     self?.runJSWhenReady(jsCode, targetFile: targetFile, retries: retries - 1)
                 }
             }
@@ -433,7 +435,8 @@ final class GasBridgeController: NSObject, ObservableObject {
         let currentFile = webView.url?.lastPathComponent.lowercased() ?? ""
         if currentFile != targetFile.lowercased() {
             if retries > 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 250_000_000)
                     self?.runJSWhenReady(jsCode, targetFile: targetFile, retries: retries - 1)
                 }
             }
@@ -443,7 +446,8 @@ final class GasBridgeController: NSObject, ObservableObject {
         webView.evaluateJavaScript(jsCode) { [weak self] result, _ in
             let ok = (result as? Bool) == true
             if !ok && retries > 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 250_000_000)
                     self?.runJSWhenReady(jsCode, targetFile: targetFile, retries: retries - 1)
                 }
             }

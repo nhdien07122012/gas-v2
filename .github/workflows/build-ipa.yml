@@ -83,6 +83,13 @@ jobs:
             build 2>&1 | tee xcodebuild.log || {
               echo "=== XCODEBUILD FAILED: Showing error summary ==="
               grep -E "error:|FAILED" xcodebuild.log | head -n 40
+              echo "=== XCODEBUILD LOG TAIL ==="
+              tail -n 60 xcodebuild.log
+              FIRST_ERR=$(grep -E "error:|xcodebuild: error:" xcodebuild.log | head -n 1 | tr '\r' ' ')
+              if [ -z "$FIRST_ERR" ]; then
+                FIRST_ERR=$(tail -n 5 xcodebuild.log | tr '\n' ' ')
+              fi
+              echo "::error::xcodebuild failed: $FIRST_ERR"
               exit 1
             }
 

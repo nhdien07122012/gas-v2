@@ -111,7 +111,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
 
         } else if message.name == "gasLocationBridge" {
             NativeLocationManager.shared.getCurrentLocation { result in
-                DispatchQueue.main.async {
+                Task { @MainActor in
                     switch result {
                     case .success(let coord):
                         let js = "if (typeof window.onNativeLocationSuccess === 'function') { window.onNativeLocationSuccess(\(coord.latitude), \(coord.longitude)); }"

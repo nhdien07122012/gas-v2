@@ -6,8 +6,23 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 3 (v2.0 / UI v5.8)] - 2026-12-06
+- **Commit SHA**: `main` (hotfix build sau commit `123f305`)
+- **Mục tiêu**: Khắc phục lỗi `xcodebuild` trên GitHub Actions Run #3 (`123f305`) và nâng cấp chuẩn concurrency / log lỗi CI.
+- **Chi tiết kỹ thuật**:
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Đổi `SWIFT_VERSION` từ `5.10` (không hợp lệ với `-swift-version` trong `xcodebuild`) về `5.0` (chế độ ngôn ngữ Swift 5 trên trình biên dịch Xcode 26 / Swift 6.2, vẫn kích hoạt đầy đủ `#if compiler(>=6.2)` + `if #available(iOS 26.0, *)`), bọc ngoặc kép cho đường dẫn `Sources/...`, và tăng `CURRENT_PROJECT_VERSION` lên `3`.
+  - `GasBridgeController.swift`, `GasWebSlotView.swift`, `SceneDelegate.swift`: Làm sạch các closure `@Sendable` / `@MainActor` cho trình biên dịch Swift 6.2 trên Xcode 26.
+  - `.github/workflows/build-ipa.yml`: Bổ sung `tail -n 60 xcodebuild.log` và annotation `::error::` khi `xcodebuild` lỗi.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 
