@@ -11,7 +11,7 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 ---
 
 ## [Build 1 (v2.0 / UI v5.7 baseline)] - 2026-12-06
-- **Commit SHA**: `(pending)`
+- **Commit SHA**: `0dcce20`
 - **Baseline**: Sao chép sạch từ bản ổn định `gas` `v5.7` (commit `735f208`), tách hoàn toàn khỏi lịch sử Git và cấu hình của project cũ.
 - **Mục tiêu**:
   1. Tạo workspace & repository độc lập `nhdien07122012/gas-v2` để thiết kế lại giao diện iOS mà không ảnh hưởng đến ứng dụng `v5.7` đang chạy ổn định.
@@ -26,5 +26,5 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
   - **Tên file IPA CI/CD**: `Gas-Manager-V2.ipa`
 - **Lệnh khôi phục (Revert)**:
   ```bash
-  git revert <commit-sha>
+  git revert 0dcce20
   ```
