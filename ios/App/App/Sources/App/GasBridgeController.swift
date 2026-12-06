@@ -64,8 +64,8 @@ final class GasBridgeController: NSObject, ObservableObject {
     private var urlObservations: [GasWebPage: NSKeyValueObservation] = [:]
     private var pendingLocationWebViews: [UUID: WKWebView] = [:]
     private weak var messageHandler: WKScriptMessageHandler?
-    private var currentTopInset: CGFloat = 102
-    private var currentBottomInset: CGFloat = 92
+    private var currentTopInset: CGFloat = 116
+    private var currentBottomInset: CGFloat = 96
     private var toastDismissTask: Task<Void, Never>?
 
     private override init() {
@@ -108,17 +108,17 @@ final class GasBridgeController: NSObject, ObservableObject {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
 
         let userContentController = webView.configuration.userContentController
-        if let messageHandler {
-            userContentController.removeScriptMessageHandler(forName: "gasWidgetBridge")
-            userContentController.removeScriptMessageHandler(forName: "gasLocationBridge")
-            userContentController.removeScriptMessageHandler(forName: "gasShellBridge")
-            userContentController.add(messageHandler, name: "gasWidgetBridge")
-            userContentController.add(messageHandler, name: "gasLocationBridge")
-            userContentController.add(messageHandler, name: "gasShellBridge")
-        }
-
         if !configuredPages.contains(page) {
             configuredPages.insert(page)
+
+            if let messageHandler {
+                userContentController.removeScriptMessageHandler(forName: "gasWidgetBridge")
+                userContentController.removeScriptMessageHandler(forName: "gasLocationBridge")
+                userContentController.removeScriptMessageHandler(forName: "gasShellBridge")
+                userContentController.add(messageHandler, name: "gasWidgetBridge")
+                userContentController.add(messageHandler, name: "gasLocationBridge")
+                userContentController.add(messageHandler, name: "gasShellBridge")
+            }
 
             let startScript = WKUserScript(
                 source: Self.documentStartScript(
@@ -143,15 +143,22 @@ final class GasBridgeController: NSObject, ObservableObject {
                     self?.handleObservedWebViewURL(observedURL, fromOwnerPage: page)
                 }
             }
-        }
 
-        applyThemeToWebView(webView)
-        applySafeAreaInsetsToWebView(webView)
+            applyThemeToWebView(webView)
+            applySafeAreaInsetsToWebView(webView)
+        }
+    }
+
+    func isWebViewAttached(to containerView: UIView, for page: GasWebPage) -> Bool {
+        guard let vc = bridgeControllers[page] else { return false }
+        let targetVC = containerView.nearestViewController()
+        return vc.view.superview === containerView && vc.parent === targetVC
     }
 
     func attachWebView(to containerView: UIView, for page: GasWebPage) {
         let vc = controller(for: page)
         let targetVC = containerView.nearestViewController()
+        let alreadyAttached = (vc.view.superview === containerView && vc.parent === targetVC)
 
         if vc.parent !== targetVC {
             if vc.parent != nil {
@@ -180,14 +187,20 @@ final class GasBridgeController: NSObject, ObservableObject {
         }
 
         if let webView = vc.webView {
+            webView.isUserInteractionEnabled = true
+            webView.scrollView.isScrollEnabled = true
             applySafeAreaInsetsToWebView(webView)
-            applyThemeToWebView(webView)
+            if !alreadyAttached {
+                applyThemeToWebView(webView)
+            }
         }
     }
 
     func updateSafeAreaInsets(top: CGFloat, bottom: CGFloat) {
-        let effectiveTop = max(top, 59)
-        let effectiveBottom = max(bottom, 84)
+        let windowTop = hostWindow?.safeAreaInsets.top ?? 0
+        let minTop: CGFloat = (windowTop >= 44) ? max(windowTop + 52, 106) : max(windowTop + 44, 68)
+        let effectiveTop = max(top, minTop)
+        let effectiveBottom = max(bottom, 88)
         guard abs(effectiveTop - currentTopInset) > 0.5 || abs(effectiveBottom - currentBottomInset) > 0.5 else {
             return
         }
@@ -198,6 +211,31 @@ final class GasBridgeController: NSObject, ObservableObject {
                 applySafeAreaInsetsToWebView(webView)
             }
         }
+    }
+
+    func sanitizeInteractionState() {
+        for vc in bridgeControllers.values {
+            guard let webView = vc.webView else { continue }
+            webView.isUserInteractionEnabled = true
+            webView.scrollView.isScrollEnabled = true
+        }
+        guard let webView = activeWebView else { return }
+        let js = """
+        (function() {
+            var sidebar = document.getElementById('sidebar');
+            var overlay = document.getElementById('sidebar-overlay');
+            if (sidebar) sidebar.classList.remove('open', 'swiping');
+            if (overlay) overlay.classList.remove('active', 'swiping');
+            var hasOpenModal = !!document.querySelector('.modal.open, .modal.active, .modal.show, .modal[style*="display: flex"], .modal[style*="display: block"]');
+            if (!hasOpenModal && document.body) {
+                document.body.classList.remove('no-scroll');
+                if (document.body.style.overflow === 'hidden') {
+                    document.body.style.overflow = '';
+                }
+            }
+        })();
+        """
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
     func applyColorScheme(_ mode: AppColorSchemeMode) {

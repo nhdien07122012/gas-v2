@@ -1525,6 +1525,7 @@ function toggleTheme() {
 
 // ========== SIDEBAR DRAWER CONTROLLER ==========
 function openSidebar() {
+  if (document.documentElement.classList.contains('ios-native-shell')) return;
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   if (sidebar) sidebar.classList.add('open');
@@ -1550,6 +1551,7 @@ function toggleSidebar() {
 }
 
 function setupSidebarSwipe() {
+  if (document.documentElement.classList.contains('ios-native-shell')) return;
   let touchStartX = 0;
   let touchStartY = 0;
   const sidebar = document.getElementById('sidebar');

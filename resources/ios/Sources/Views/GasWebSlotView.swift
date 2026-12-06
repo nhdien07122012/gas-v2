@@ -5,8 +5,8 @@ import UIKit
 final class GasSlotHostView: UIView {
     var isActiveSlot: Bool = false {
         didSet {
+            guard oldValue != isActiveSlot else { return }
             if isActiveSlot {
-                pushSafeAreaInsets()
                 onReadyToAttach?(self)
             }
         }
@@ -17,24 +17,8 @@ final class GasSlotHostView: UIView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         if window != nil && isActiveSlot {
-            pushSafeAreaInsets()
             onReadyToAttach?(self)
         }
-    }
-
-    override func safeAreaInsetsDidChange() {
-        super.safeAreaInsetsDidChange()
-        if isActiveSlot {
-            pushSafeAreaInsets()
-        }
-    }
-
-    private func pushSafeAreaInsets() {
-        let insets = safeAreaInsets
-        GasBridgeController.shared.updateSafeAreaInsets(
-            top: insets.top,
-            bottom: insets.bottom
-        )
     }
 }
 
@@ -57,7 +41,7 @@ struct GasWebSlotView: UIViewRepresentable {
             GasBridgeController.shared.attachWebView(to: slotView, for: page)
         }
         uiView.isActiveSlot = isActive
-        if isActive {
+        if isActive && !GasBridgeController.shared.isWebViewAttached(to: uiView, for: page) {
             GasBridgeController.shared.attachWebView(to: uiView, for: page)
         }
     }

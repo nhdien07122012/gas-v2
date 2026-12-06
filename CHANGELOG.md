@@ -6,11 +6,29 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 6 (v2.0 / UI v5.8) - Sửa triệt để lỗi đơ cảm ứng & lỗi nội dung bị đè sau Toolbar](#build-6-v20--ui-v58---2026-12-06)
 - [Build 5 (v2.0 / UI v5.8) - Đồng đều kích thước ô Thao tác nhanh & Giữ nguyên dữ liệu khi chuyển tab](#build-5-v20--ui-v58---2026-12-06)
 - [Build 4 (v2.0 / UI v5.8) - Sửa lỗi SPM `CapApp-SPM/Package.swift` (`.v18` trên `swift-tools-version: 5.9`)](#build-4-v20--ui-v58---2026-12-06)
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 6 (v2.0 / UI v5.8)] - 2026-12-06
+- **Commit SHA**: `main` (hotfix cảm ứng & safe-area sau commit `d8433ee`)
+- **Mục tiêu**:
+  1. Khắc phục triệt để tình trạng phần nội dung trên cùng (`Ca ...`, ô tìm kiếm `Vị trí`) bị đẩy lên nằm đè sau thanh Toolbar Liquid Glass.
+  2. Khắc phục triệt để tình trạng trang `Điểm gas` thỉnh thoảng bị đơ cảm ứng / khóa cuộn khi thao tác nhiều hoặc mở app liên tục.
+- **Chi tiết kỹ thuật**:
+  - `GasRootView.swift` & `GasWebSlotView.swift`: Tách lớp đo Safe Area thực tế bằng `GeometryReader` (gắn `.allowsHitTesting(false)`, không gắn `.ignoresSafeArea()`) khỏi `GasWebSlotView` để đo chính xác cả chiều cao thanh `NavigationStack` Toolbar, tránh bị tụt `--ios-top-inset` xuống `59px`; chỉ attach WebView khi chưa gắn để loại bỏ vòng lặp `updateUIView`.
+  - `GasBridgeController.swift` & `SceneDelegate.swift`: Đặt ngưỡng floor `minTop`, chỉ đăng ký `WKScriptMessageHandler`/`WKUserScript`/KVO 1 lần cho mỗi trang, bổ sung `sanitizeInteractionState()` khi `sceneDidBecomeActive` để đảm bảo `isUserInteractionEnabled` / `isScrollEnabled` luôn bật và dọn `no-scroll` kẹt (nếu không có modal mở).
+  - `ios26-liquid-glass-shell.css` & 7 file HTML: Nâng fallback `--ios-top-inset: 116px`, khóa `pointer-events: none` cho `#sidebar`/`#sidebar-overlay`/`.page-loader-overlay.hidden`, vô hiệu hóa `openSidebar()` và `setupSidebarSwipe()` khi chạy trong `ios-native-shell` để vuốt mép trái không kích hoạt sidebar ẩn gây khóa `no-scroll`, và vá `setupPullToRefresh()` trong `index.html` luôn reset `startY` khi ngắt cử chỉ (`blur`/`visibilitychange`).
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `6`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 

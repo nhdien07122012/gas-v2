@@ -5,8 +5,8 @@
    ============================================================================ */
 
 html.ios-native-shell {
-  --ios-top-inset: 102px;
-  --ios-bottom-inset: 92px;
+  --ios-top-inset: 116px;
+  --ios-bottom-inset: 96px;
   --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Be Vietnam Pro', 'Inter', system-ui, sans-serif;
 }
 
@@ -18,13 +18,18 @@ html.ios-native-shell #sidebar,
 html.ios-native-shell #sidebar-overlay,
 html.ios-native-shell #scrollTopBtn {
   display: none !important;
+  pointer-events: none !important;
+}
+
+html.ios-native-shell .page-loader-overlay.hidden {
+  pointer-events: none !important;
 }
 
 /* Edge-to-edge scrolling canvas that flows beneath native Liquid Glass bars */
 html.ios-native-shell body {
   background-color: #f2f2f7 !important;
-  padding-top: calc(var(--ios-top-inset, 102px) + 10px) !important;
-  padding-bottom: calc(var(--ios-bottom-inset, 92px) + 28px) !important;
+  padding-top: calc(var(--ios-top-inset, 116px) + 10px) !important;
+  padding-bottom: calc(var(--ios-bottom-inset, 96px) + 28px) !important;
   padding-left: calc(14px + env(safe-area-inset-left, 0px)) !important;
   padding-right: calc(14px + env(safe-area-inset-right, 0px)) !important;
   font-family: var(--font-family) !important;
@@ -146,25 +151,25 @@ html.ios-native-shell[data-theme="dark"] .shift-info {
 
 /* Position Queue FAB, Toast, Pull-to-refresh, and Modals clear of native top/bottom bars */
 html.ios-native-shell #queueBtn {
-  bottom: calc(var(--ios-bottom-inset, 92px) + 14px) !important;
+  bottom: calc(var(--ios-bottom-inset, 96px) + 14px) !important;
   right: 20px !important;
 }
 
 html.ios-native-shell .toast {
-  top: calc(var(--ios-top-inset, 102px) + 8px) !important;
+  top: calc(var(--ios-top-inset, 116px) + 8px) !important;
 }
 
 html.ios-native-shell .pull-refresh-indicator {
-  top: calc(var(--ios-top-inset, 102px) + 4px) !important;
+  top: calc(var(--ios-top-inset, 116px) + 4px) !important;
 }
 
 html.ios-native-shell .modal {
-  padding-top: calc(var(--ios-top-inset, 102px) + 8px) !important;
-  padding-bottom: calc(var(--ios-bottom-inset, 92px) + 12px) !important;
+  padding-top: calc(var(--ios-top-inset, 116px) + 8px) !important;
+  padding-bottom: calc(var(--ios-bottom-inset, 96px) + 12px) !important;
 }
 
 html.ios-native-shell .modal-content {
-  max-height: calc(100vh - var(--ios-top-inset, 102px) - var(--ios-bottom-inset, 92px) - 24px) !important;
+  max-height: calc(100vh - var(--ios-top-inset, 116px) - var(--ios-bottom-inset, 96px) - 24px) !important;
   border-radius: 18px !important;
 }
 

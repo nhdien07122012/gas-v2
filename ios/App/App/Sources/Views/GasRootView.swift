@@ -26,6 +26,7 @@ struct GasRootView: View {
                 .padding(.vertical, 10)
                 .liquidGlassCapsule()
                 .padding(.top, 8)
+                .allowsHitTesting(false)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .zIndex(50)
             }
@@ -42,16 +43,12 @@ struct GasRootView: View {
         case .gasPoints, .moneyCount, .locations, .clipboard:
             if let page = tab.webPage {
                 NavigationStack {
-                    GasWebSlotView(
-                        page: page,
-                        isActive: store.selectedTab == tab
-                    )
-                    .ignoresSafeArea()
-                    .navigationTitle(page.title)
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        webToolbar(for: page)
-                    }
+                    webTabBody(for: page, isActive: store.selectedTab == tab)
+                        .navigationTitle(page.title)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            webToolbar(for: page)
+                        }
                 }
             }
         case .utilities:
@@ -63,11 +60,10 @@ struct GasRootView: View {
                         utilitiesHubToolbar()
                     }
                     .navigationDestination(for: GasWebPage.self) { page in
-                        GasWebSlotView(
-                            page: page,
+                        webTabBody(
+                            for: page,
                             isActive: store.selectedTab == .utilities && store.utilityPath.last == page
                         )
-                        .ignoresSafeArea()
                         .navigationTitle(page.title)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
@@ -75,6 +71,48 @@ struct GasRootView: View {
                         }
                     }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func webTabBody(for page: GasWebPage, isActive: Bool) -> some View {
+        ZStack {
+            GasWebSlotView(page: page, isActive: isActive)
+                .ignoresSafeArea()
+
+            GeometryReader { proxy in
+                let globalFrame = proxy.frame(in: .global)
+                let topMeasured = max(globalFrame.minY, proxy.safeAreaInsets.top)
+                let windowHeight = store.hostWindow?.bounds.height ?? 0
+                let bottomMeasured = max(
+                    proxy.safeAreaInsets.bottom,
+                    windowHeight > 0 ? max(0, windowHeight - globalFrame.maxY) : 0
+                )
+
+                Color.clear
+                    .allowsHitTesting(false)
+                    .onAppear {
+                        if isActive {
+                            store.updateSafeAreaInsets(top: topMeasured, bottom: bottomMeasured)
+                        }
+                    }
+                    .onChange(of: topMeasured) { _, newTop in
+                        if isActive {
+                            store.updateSafeAreaInsets(top: newTop, bottom: bottomMeasured)
+                        }
+                    }
+                    .onChange(of: bottomMeasured) { _, newBottom in
+                        if isActive {
+                            store.updateSafeAreaInsets(top: topMeasured, bottom: newBottom)
+                        }
+                    }
+                    .onChange(of: isActive) { _, active in
+                        if active {
+                            store.updateSafeAreaInsets(top: topMeasured, bottom: bottomMeasured)
+                        }
+                    }
+            }
+            .allowsHitTesting(false)
         }
     }
 

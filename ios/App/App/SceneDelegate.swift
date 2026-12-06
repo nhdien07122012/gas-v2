@@ -36,6 +36,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, WKScriptMessageHandler 
 
     func sceneDidBecomeActive(_ scene: UIScene) {
         GasBridgeController.shared.configureMessageHandler(self)
+        GasBridgeController.shared.sanitizeInteractionState()
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {

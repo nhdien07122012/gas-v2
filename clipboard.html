@@ -1323,6 +1323,7 @@
     const closeSidebarBtn = document.getElementById('close-sidebar');
 
     function openSidebar() {
+  if (document.documentElement.classList.contains('ios-native-shell')) return;
       if (window.sidebarSwipeCancelAnim) window.sidebarSwipeCancelAnim();
       sidebar.style.left = '';
       sidebar.style.transition = '';
@@ -1360,6 +1361,7 @@
 
     /* ========== VUỐT CẠNH TRÁI ĐỂ MỞ/ĐÓNG MENUBAR (IPHONE STYLE) ========== */
     function setupSidebarSwipe() {
+  if (document.documentElement.classList.contains('ios-native-shell')) return;
       const EDGE_THRESHOLD = 35;
       let startX = 0;
       let startY = 0;

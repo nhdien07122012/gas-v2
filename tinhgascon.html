@@ -1584,6 +1584,7 @@ function vibrateShort() {
 }
 
 function openSidebar() {
+  if (document.documentElement.classList.contains('ios-native-shell')) return;
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   if (!sidebar || !overlay) return;
@@ -1701,6 +1702,7 @@ function toggleTheme() {
 }
 
 function setupSidebarSwipe() {
+  if (document.documentElement.classList.contains('ios-native-shell')) return;
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebar-overlay');
   if (!sidebar || !overlay) return;
