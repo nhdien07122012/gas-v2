@@ -118,6 +118,7 @@ struct GasRootView: View {
                         }
                     }
             }
+            .ignoresSafeArea(.keyboard)
             .allowsHitTesting(false)
         }
     }

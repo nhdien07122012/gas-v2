@@ -171,6 +171,99 @@ html.ios-native-shell .modal {
 html.ios-native-shell .modal-content {
   max-height: calc(100vh - var(--ios-top-inset, 116px) - var(--ios-bottom-inset, 96px) - 24px) !important;
   border-radius: 18px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html.ios-native-shell .modal-header,
+html.ios-native-shell .modal-footer {
+  flex-shrink: 0;
+}
+
+html.ios-native-shell .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Keyboard-open layout for modals inside the iOS Native Shell */
+html.ios-native-shell.ios-keyboard-open .modal.open,
+html.ios-native-shell.ios-keyboard-open .modal.active {
+  top: var(--ios-vv-offset-top, 0px) !important;
+  height: var(--ios-modal-visible-height, calc(100vh - var(--ios-keyboard-height, 0px))) !important;
+  align-items: flex-start !important;
+  padding-top: calc(var(--ios-top-inset, 116px) + 6px) !important;
+  padding-bottom: 8px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open .modal.open .modal-content,
+html.ios-native-shell.ios-keyboard-open .modal.active .modal-content {
+  max-height: calc(var(--ios-modal-visible-height, calc(100vh - var(--ios-keyboard-height, 0px))) - var(--ios-top-inset, 116px) - 14px) !important;
+  width: 100%;
+  overflow: hidden !important;
+}
+
+/* Compact header/footer & maximize scrollable form space on #expense-modal and #report-modal while typing */
+html.ios-native-shell.ios-keyboard-open #expense-modal .modal-header,
+html.ios-native-shell.ios-keyboard-open #report-modal .modal-header {
+  padding: 9px 14px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .modal-header h2,
+html.ios-native-shell.ios-keyboard-open #report-modal .modal-header h2 {
+  font-size: 15.5px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .modal-body,
+html.ios-native-shell.ios-keyboard-open #report-modal .modal-body {
+  padding: 12px 14px 28px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .modal-body .form-group,
+html.ios-native-shell.ios-keyboard-open #report-modal .modal-body .form-group {
+  margin-bottom: 10px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .expense-summary-card,
+html.ios-native-shell.ios-keyboard-open #report-modal .expense-summary-card {
+  padding: 8px 12px !important;
+  margin-top: 4px !important;
+  margin-bottom: 10px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .expense-summary-amount,
+html.ios-native-shell.ios-keyboard-open #report-modal .expense-summary-amount {
+  font-size: 18px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .expense-chips-list,
+html.ios-native-shell.ios-keyboard-open #report-modal .expense-chips-list {
+  max-height: 76px !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .modal-footer,
+html.ios-native-shell.ios-keyboard-open #report-modal .modal-footer {
+  padding: 8px 12px !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-end !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal .modal-footer .btn,
+html.ios-native-shell.ios-keyboard-open #expense-modal .modal-footer button,
+html.ios-native-shell.ios-keyboard-open #report-modal .modal-footer .btn,
+html.ios-native-shell.ios-keyboard-open #report-modal .modal-footer button {
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: 13.5px !important;
+  white-space: nowrap !important;
+}
+
+html.ios-native-shell.ios-keyboard-open #expense-modal #btn-clear-shift-expenses {
+  display: none !important;
 }
 
 /* Clean rounded form inputs */

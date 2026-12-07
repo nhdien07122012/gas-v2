@@ -6,6 +6,7 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 11 (v2.0 / UI v5.8) - Sửa lỗi giao diện bàn phím iOS che form & đẩy modal Chi tiêu / Báo cáo lên sau Toolbar](#build-11-v20--ui-v58---2026-12-08)
 - [Build 10 (v2.0 / UI v5.8) - Thiết kế lại Widget nhỏ (Phương án 1) & mở nhanh Thêm điểm gas](#build-10-v20--ui-v58---2026-12-07)
 - [Build 9 (v2.0 / UI v5.8) - Tự động ẩn bàn phím/blur tab cũ khi chuyển tab (chống rò rỉ gợi ý `<datalist>`)](#build-9-v20--ui-v58---2026-12-07)
 - [Build 8 (v2.0 / UI v5.8) - Đồng bộ tức thời lịch sử Clipboard khi tạo Báo cáo giữa các tab](#build-8-v20--ui-v58---2026-12-07)
@@ -16,6 +17,22 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 11 (v2.0 / UI v5.8)] - 2026-12-08
+- **Commit SHA**: `main` (hotfix giao diện bàn phím modal Chi tiêu & Báo cáo sau commit `2f4c9aa`)
+- **Mục tiêu**: Sửa triệt để lỗi khi nhập khoản chi hoặc chọn chip chi tiêu có sẵn trong modal **Quản lý chi tiêu trong ca (`#expense-modal`)** và **Báo cáo cuối ca (`#report-modal`)**, bàn phím iOS che khuất ô nhập liệu hoặc đẩy modal trượt lên sau thanh công cụ Liquid Glass phía trên.
+- **Chi tiết kỹ thuật**:
+  - `resources/ios/Sources/Views/GasRootView.swift` & `ios/App/App/Sources/Views/GasRootView.swift`: Thêm `.ignoresSafeArea(.keyboard)` cho `GeometryReader` đo safe-area trong `webTabBody` để `--ios-bottom-inset` chỉ đo thanh Tab Bar tĩnh, không bị đội lên theo chiều cao bàn phím.
+  - `resources/ios/Sources/App/GasBridgeController.swift` & `ios/App/App/Sources/App/GasBridgeController.swift`: Lắng nghe `UIResponder.keyboardWillChangeFrameNotification` và `keyboardWillHideNotification`, truyền biến `--ios-keyboard-height`, class `ios-keyboard-open` và sự kiện `ios-keyboard-change` vào `WKWebView`; reset khi chuyển tab qua `dismissKeyboardForTabSwitch()`.
+  - `assets/ios26-liquid-glass-shell.css` & `www/assets/ios26-liquid-glass-shell.css`: Giữ `.modal-content` ở chế độ flex column `overflow: hidden` (chỉ cuộn bên trong `.modal-body`), neo modal khít trong vùng nhìn giữa thanh tiêu đề và mép trên bàn phím qua `--ios-modal-visible-height` / `--ios-vv-offset-top`, đồng thời thu gọn header/footer 1 dòng trên `#expense-modal` và `#report-modal` khi bàn phím mở để tối đa không gian nhập liệu.
+  - `index.html` & `www/index.html`: Thêm `syncModalViewportForKeyboard()` + `ensureModalFieldVisible()` chỉ cuộn `modalBody.scrollTop` (tránh `scrollIntoView` làm trượt viewport ngoài), dùng `focus({ preventScroll: true })` trong `selectExpenseChip()` & `addNewExpenseTemplatePrompt()`, và chỉ chạy `window.scrollTo` ở `focusout` khi không có modal đang mở.
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `11`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 

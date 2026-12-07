@@ -67,6 +67,7 @@ final class GasBridgeController: NSObject, ObservableObject {
     private weak var messageHandler: WKScriptMessageHandler?
     private var currentTopInset: CGFloat = 116
     private var currentBottomInset: CGFloat = 96
+    private var currentKeyboardHeight: CGFloat = 0
     private var latestClipboardHistoryJSON: String?
     private var toastDismissTask: Task<Void, Never>?
 
@@ -75,6 +76,19 @@ final class GasBridgeController: NSObject, ObservableObject {
         self.colorSchemeMode = AppColorSchemeMode(rawValue: savedSchemeRaw) ?? .system
         self.liveSummary = LiveShiftSummary.loadFromSharedDefaults()
         super.init()
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleKeyboardWillChangeFrame(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleKeyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
     }
 
     func configureMessageHandler(_ handler: WKScriptMessageHandler) {
@@ -240,6 +254,66 @@ final class GasBridgeController: NSObject, ObservableObject {
                 )
             }
         }
+        updateKeyboardHeight(0)
+    }
+
+    @objc nonisolated private func handleKeyboardWillChangeFrame(_ notification: Notification) {
+        guard let endFrame = (notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else {
+            return
+        }
+        Task { @MainActor [weak self] in
+            self?.applyKeyboardEndFrame(endFrame)
+        }
+    }
+
+    @objc nonisolated private func handleKeyboardWillHide(_ notification: Notification) {
+        Task { @MainActor [weak self] in
+            self?.updateKeyboardHeight(0)
+        }
+    }
+
+    private func applyKeyboardEndFrame(_ endFrame: CGRect) {
+        let overlap: CGFloat
+        if let window = hostWindow {
+            let localFrame = window.convert(endFrame, from: nil)
+            let intersection = window.bounds.intersection(localFrame)
+            overlap = intersection.isNull ? 0 : max(0, window.bounds.maxY - intersection.minY)
+        } else {
+            overlap = max(0, UIScreen.main.bounds.height - endFrame.minY)
+        }
+        updateKeyboardHeight(overlap)
+    }
+
+    private func updateKeyboardHeight(_ height: CGFloat) {
+        let rounded = height > 20 ? Int(height.rounded()) : 0
+        guard abs(CGFloat(rounded) - currentKeyboardHeight) >= 1 else {
+            return
+        }
+        currentKeyboardHeight = CGFloat(rounded)
+        if rounded == 0 {
+            for vc in bridgeControllers.values {
+                if let webView = vc.webView, webView.url != nil {
+                    applyKeyboardHeightToWebView(webView, height: 0)
+                }
+            }
+        } else if let webView = activeWebView {
+            applyKeyboardHeightToWebView(webView, height: rounded)
+        }
+    }
+
+    private func applyKeyboardHeightToWebView(_ webView: WKWebView, height: Int) {
+        let isOpen = height > 40 ? "true" : "false"
+        let js = """
+        (function() {
+            var root = document.documentElement;
+            if (!root) return;
+            root.style.setProperty('--ios-keyboard-height', '\(height)px');
+            root.classList.toggle('ios-keyboard-open', \(isOpen));
+            window.__iosNativeKeyboardHeight = \(height);
+            window.dispatchEvent(new CustomEvent('ios-keyboard-change', { detail: { height: \(height), open: \(isOpen) } }));
+        })();
+        """
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
     func sanitizeInteractionState() {
@@ -708,7 +782,9 @@ final class GasBridgeController: NSObject, ObservableObject {
                 root.classList.add('ios-native-shell');
                 root.style.setProperty('--ios-top-inset', '\(Int(topInset.rounded()))px');
                 root.style.setProperty('--ios-bottom-inset', '\(Int(bottomInset.rounded()))px');
+                root.style.setProperty('--ios-keyboard-height', '0px');
             }
+            window.__iosNativeKeyboardHeight = 0;
             \(themeSnippet)
         })();
         """
