@@ -544,44 +544,120 @@ struct GasExpenseCircleButton: View {
 
 // MARK: - Widget 1 Views: Tổng quan Ca & Doanh thu
 
-// Kích thước 2x2 (.systemSmall): Bỏ số điểm và chữ 'doanh thu ca', phóng to số tiền vừa khung
+// Kích thước 2x2 (.systemSmall): Tổng quan trực quan + nút chạm Thêm điểm (gasmanagerv2://add_point)
 struct GasWidgetSmallView: View {
     let entry: GasShiftEntry
 
+    private var paymentProgress: Double {
+        guard entry.count > 0 else { return 0 }
+        return min(1.0, max(0.0, Double(entry.daNop) / Double(entry.count)))
+    }
+
+    private var isFullyPaid: Bool {
+        entry.count > 0 && entry.daNop >= entry.count
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Header: Tên ca & Chấm xanh Live
-            HStack(spacing: 5) {
+        VStack(alignment: .leading, spacing: 6) {
+            // 1. Header: Tên ca đầy đủ & Huy hiệu tổng số điểm
+            HStack(spacing: 4) {
                 Image(systemName: "flame.fill")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundColor(Color(red: 239/255, green: 68/255, blue: 68/255))
 
                 Text(entry.shiftName)
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 12.5, weight: .bold))
                     .foregroundColor(.primary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
 
-                Spacer()
+                Spacer(minLength: 4)
 
-                Circle()
-                    .fill(Color(red: 16/255, green: 185/255, blue: 129/255))
-                    .frame(width: 7, height: 7)
+                Text("\(entry.count) điểm")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(Color(red: 14/255, green: 165/255, blue: 233/255))
+                    .lineLimit(1)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(
+                        Capsule()
+                            .fill(Color(red: 14/255, green: 165/255, blue: 233/255).opacity(0.15))
+                    )
             }
 
-            Spacer()
-
-            // Doanh thu khổng lồ, phóng to tối đa vừa vặn toàn bộ khung
+            // 2. Doanh thu nổi bật
             Text(entry.displayAmount)
-                .font(.system(size: 36, weight: .black, design: .rounded))
+                .font(.system(size: 26, weight: .heavy, design: .rounded))
                 .foregroundColor(Color(red: 16/255, green: 185/255, blue: 129/255))
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer()
+            // 3. Thanh tiến độ nộp tiền + Chi tiêu ca
+            VStack(alignment: .leading, spacing: 4) {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.primary.opacity(0.12))
+                        Capsule()
+                            .fill(
+                                isFullyPaid
+                                    ? Color(red: 16/255, green: 185/255, blue: 129/255)
+                                    : Color(red: 14/255, green: 165/255, blue: 233/255)
+                            )
+                            .frame(width: max(paymentProgress > 0 ? 6 : 0, geo.size.width * paymentProgress))
+                    }
+                }
+                .frame(height: 4.5)
+
+                HStack(spacing: 4) {
+                    Text("\(entry.daNop)/\(entry.count) nộp")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(isFullyPaid ? Color(red: 16/255, green: 185/255, blue: 129/255) : .secondary)
+                        .lineLimit(1)
+
+                    Spacer(minLength: 2)
+
+                    Text("Chi \(entry.expenseFormatted)")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(
+                            entry.expenseTotal > 0
+                                ? Color(red: 245/255, green: 158/255, blue: 11/255)
+                                : .secondary
+                        )
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+            }
+
+            Spacer(minLength: 2)
+
+            // 4. Thanh gợi ý thao tác nhanh 1 chạm Thêm điểm
+            HStack(spacing: 4) {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 12, weight: .bold))
+                Text("Thêm điểm")
+                    .font(.system(size: 11.5, weight: .bold))
+                    .lineLimit(1)
+            }
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .background(
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 10/255, green: 120/255, blue: 214/255),
+                                Color(red: 0/255, green: 91/255, blue: 166/255)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            )
         }
-        .padding(14)
-        .widgetURL(URL(string: "gasmanagerv2://open"))
+        .widgetURL(URL(string: "gasmanagerv2://add_point"))
     }
 }
 

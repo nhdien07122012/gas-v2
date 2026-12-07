@@ -6,6 +6,7 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 10 (v2.0 / UI v5.8) - Thiết kế lại Widget nhỏ (Phương án 1) & mở nhanh Thêm điểm gas](#build-10-v20--ui-v58---2026-12-07)
 - [Build 9 (v2.0 / UI v5.8) - Tự động ẩn bàn phím/blur tab cũ khi chuyển tab (chống rò rỉ gợi ý `<datalist>`)](#build-9-v20--ui-v58---2026-12-07)
 - [Build 8 (v2.0 / UI v5.8) - Đồng bộ tức thời lịch sử Clipboard khi tạo Báo cáo giữa các tab](#build-8-v20--ui-v58---2026-12-07)
 - [Build 7 (v2.0 / UI v5.8) - Sửa lỗi Widget không hiển thị số tiền chi tiêu (`gasWidgetBridge` & `GasWidget`)](#build-7-v20--ui-v58---2026-12-07)
@@ -15,6 +16,19 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 10 (v2.0 / UI v5.8)] - 2026-12-07
+- **Commit SHA**: `main` (nâng cấp Widget nhỏ sau commit `2c9413e`)
+- **Mục tiêu**: Thiết kế lại Widget cỡ nhỏ (`2x2`) theo Phương án 1 hiển thị trực quan đầy đủ thông tin ca và bấm vào sẽ mở thẳng màn hình tạo nhanh điểm gas (`gasmanagerv2://add_point`).
+- **Chi tiết kỹ thuật**:
+  - `GasWidget.swift` (`GasWidgetSmallView`): Hiển thị 4 tầng cân đối không cắt chữ tên ca (Header tên ca + huy hiệu số điểm, Doanh thu lớn, Thanh tiến độ nộp tiền + tổng chi tiêu ca, Thanh nút `+ Thêm điểm`), bỏ padding kép thừa và gắn `.widgetURL(URL(string: "gasmanagerv2://add_point"))`.
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `10`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 
