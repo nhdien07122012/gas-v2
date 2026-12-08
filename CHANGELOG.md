@@ -6,6 +6,7 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 
 ## 📑 Danh mục phiên bản
 
+- [Build 12 (v2.0 / UI v5.8) - Thay nút Lưu hàng đợi & Tải lại bằng nút Thêm nhanh cùng hàng với Lưu thông tin](#build-12-v20--ui-v58---2026-12-08)
 - [Build 11 (v2.0 / UI v5.8) - Sửa lỗi giao diện bàn phím iOS che form & đẩy modal Chi tiêu / Báo cáo lên sau Toolbar](#build-11-v20--ui-v58---2026-12-08)
 - [Build 10 (v2.0 / UI v5.8) - Thiết kế lại Widget nhỏ (Phương án 1) & mở nhanh Thêm điểm gas](#build-10-v20--ui-v58---2026-12-07)
 - [Build 9 (v2.0 / UI v5.8) - Tự động ẩn bàn phím/blur tab cũ khi chuyển tab (chống rò rỉ gợi ý `<datalist>`)](#build-9-v20--ui-v58---2026-12-07)
@@ -17,6 +18,23 @@ Tài liệu này là **Single Source of Truth** ghi lại lịch sử phát tri�
 - [Build 3 (v2.0 / UI v5.8) - Sửa lỗi biên dịch Xcode (`SWIFT_VERSION = 5.0`, Concurrency & CI log)](#build-3-v20--ui-v58---2026-12-06)
 - [Build 2 (v2.0 / UI v5.8) - Giao diện Native SwiftUI Liquid Glass chuẩn Apple iOS 26+](#build-2-v20--ui-v58---2026-12-06)
 - [Build 1 (v2.0 / UI v5.7 baseline) - Khởi tạo project độc lập Gas Manager V2](#build-1-v20--ui-v57-baseline---2026-12-06)
+
+---
+
+## [Build 12 (v2.0 / UI v5.8)] - 2026-12-08
+- **Commit SHA**: `main` (tối ưu cụm nút thao tác chính trên form Điểm gas sau commit `d32e287`)
+- **Mục tiêu**: Bỏ nút **Lưu hàng đợi** (`#btn-queue-add`) và nút **Tải lại** (`.btn-reload`) dưới form chính, thay bằng nút **Thêm nhanh** (`#btn-quick-add`) gọi `quickActionAddPoint()` và bố trí nằm cùng 1 hàng với nút **Lưu thông tin** để tiết kiệm diện tích.
+- **Chi tiết kỹ thuật**:
+  - `index.html` & `www/index.html`:
+    - Cập nhật `.button-group` (desktop & `@media (max-width: 640px)`) dùng `grid-template-columns: repeat(2, minmax(0, 1fr))` để 2 nút luôn nằm ngang trên cùng 1 hàng gọn gàng.
+    - Xóa `#btn-queue-add` và `.btn-reload` trong `.button-group.control-actions`, thêm nút `#btn-quick-add` (`Thêm nhanh`, `onclick="quickActionAddPoint()"`).
+    - Cập nhật `editItem()` và `resetForm()` để ẩn `#btn-quick-add` khi đang sửa điểm (`[ Cập nhật ] [ Hủy ]` trên 1 hàng) và hiện lại khi quay về form thêm mới.
+    - Giữ nguyên toàn bộ hàm nền `luuVaoHangDoi()`, `taiDuLieu()`, modal hàng đợi và nút làm mới/thêm trên thanh công cụ native.
+  - `resources/ios/project.pbxproj` & `ios/App/App.xcodeproj/project.pbxproj`: Tăng `CURRENT_PROJECT_VERSION` lên `12`.
+- **Lệnh khôi phục (Revert)**:
+  ```bash
+  git revert HEAD
+  ```
 
 ---
 

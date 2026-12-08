@@ -1093,9 +1093,9 @@
   /* ========== ACTION BUTTONS WITH GRADIENTS ========== */
   .button-group {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    margin-top: 18px;
+    margin-top: 16px;
   }
 
   .btn, button.btn-primary, button.btn-secondary, button.btn-warning, button.btn-success, button.btn-danger, button.btn-diemtien, button.btn-clipboard {
@@ -2081,7 +2081,8 @@
     .shift-info { padding: 7px 12px; }
     .card { padding: 14px; }
     .stats-container { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .button-group { grid-template-columns: 1fr; }
+    .button-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .button-group .btn { padding: 8px 10px; font-size: 14px; }
     .filter-header { flex-direction: column; align-items: stretch; }
     .filter-header select, .filter-header input, .filter-toggle { width: 100%; }
     .quick-actions-grid { grid-template-columns: 1fr; }
@@ -2375,17 +2376,11 @@
           </svg>
           <span id="btn-submit-text">Lưu thông tin</span>
         </button>
-        <button class="btn btn-warning btn-queue-add" onclick="luuVaoHangDoi()" id="btn-queue-add" type="button" title="Lưu vào hàng đợi khi mất mạng hoặc mạng không ổn định">
-          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-13a.75.75 0 00-1.5 0v5c0 .414.336.75.75.75h4a.75.75 0 000-1.5h-3.25V5z" clip-rule="evenodd" />
+        <button class="btn btn-secondary btn-quick-add" onclick="quickActionAddPoint()" id="btn-quick-add" type="button" title="Thêm nhanh điểm gas">
+          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v2.5h-2.5a.75.75 0 000 1.5h2.5v2.5a.75.75 0 001.5 0v-2.5h2.5a.75.75 0 000-1.5h-2.5v-2.5z" clip-rule="evenodd" />
           </svg>
-          <span>Lưu hàng đợi</span>
-        </button>
-        <button class="btn btn-secondary btn-reload" onclick="taiDuLieu()" type="button">
-          <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 01-9.201 2.466l-.312-.311h2.451a.75.75 0 000-1.5H4.5a.75.75 0 00-.75.75v3.75a.75.75 0 001.5 0v-2.138l.385.385a7 7 0 0011.758-3.15.75.75 0 00-2.08-.892ZM4.688 8.576a5.5 5.5 0 019.201-2.466l.312.311h-2.451a.75.75 0 000 1.5H15.5a.75.75 0 00.75-.75V3.421a.75.75 0 00-1.5 0v2.138l-.385-.385A7 7 0 002.607 8.324a.75.75 0 002.081.252Z" clip-rule="evenodd" />
-          </svg>
-          <span>Tải lại</span>
+          <span>Thêm nhanh</span>
         </button>
         <button class="btn btn-warning btn-pause" onclick="resetForm()" id="btn-cancel" style="display: none;" type="button">
           <svg class="hero-icon hero-icon-sm" viewBox="0 0 20 20" fill="currentColor">
@@ -5211,6 +5206,8 @@ function resetForm(keepOutOfHours = false) {
   document.getElementById('trang_thai').value = 'Chưa nộp';
   document.getElementById('btn-submit-text').textContent = 'Lưu thông tin';
   document.getElementById('btn-cancel').style.display = 'none';
+  const btnQuickAdd = document.getElementById('btn-quick-add');
+  if (btnQuickAdd) btnQuickAdd.style.display = 'inline-flex';
   const btnQueueAdd = document.getElementById('btn-queue-add');
   if (btnQueueAdd) btnQueueAdd.style.display = 'inline-flex';
   resetSaveLocationButton();
@@ -5370,7 +5367,9 @@ function editItem(id) {
   document.getElementById('ghi_chu').value = item.ghi_chu || '';
   document.getElementById('trang_thai').value = item.trang_thai || 'Chưa nộp';
   document.getElementById('btn-submit-text').textContent = 'Cập nhật';
-  document.getElementById('btn-cancel').style.display = 'block';
+  document.getElementById('btn-cancel').style.display = 'inline-flex';
+  const btnQuickAdd = document.getElementById('btn-quick-add');
+  if (btnQuickAdd) btnQuickAdd.style.display = 'none';
   const btnQueueAdd = document.getElementById('btn-queue-add');
   if (btnQueueAdd) btnQueueAdd.style.display = 'none';
   if (hasExistingGPSLocation(item.ten_diem)) {
